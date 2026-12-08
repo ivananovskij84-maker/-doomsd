@@ -15,15 +15,17 @@
     }
     .top-bar { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.06); padding: 10px 14px; border-radius: 14px; }
     .user-name { font-weight: 600; font-size: 14px; color: #cbd5e1; }
+    .right-top { display: flex; gap: 8px; align-items: center; }
     .profit-badge { font-size: 12px; background: #10b98122; color: #34d399; padding: 4px 8px; border-radius: 8px; font-weight: bold; }
+    .sound-btn { background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 4px 8px; border-radius: 8px; font-size: 14px; cursor: pointer; }
     
-    .score-section { text-align: center; margin-top: 10px; }
-    .score-title { font-size: 13px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+    .score-section { text-align: center; margin-top: 8px; }
+    .score-title { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
     .score-value { font-size: 46px; font-weight: 800; color: #fbbf24; text-shadow: 0 0 20px rgba(251,191,36,0.3); }
 
     .coin-container { display: flex; justify-content: center; align-items: center; flex-grow: 1; position: relative; }
     .coin {
-      width: 210px; height: 210px; border-radius: 50%;
+      width: 205px; height: 205px; border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #fde047, #f59e0b 60%, #b45309);
       border: 8px solid #fef08a;
       box-shadow: 0 12px 35px rgba(245, 158, 11, 0.4), inset 0 0 20px rgba(255,255,255,0.5);
@@ -54,7 +56,7 @@
     }
     .upgrade-btn:active { background: #334155; }
     .upgrade-btn:disabled { opacity: 0.45; }
-    .upg-title { font-size: 14px; font-weight: 700; display: block; }
+    .upg-title { font-size: 13px; font-weight: 700; display: block; }
     .upg-desc { font-size: 11px; color: #94a3b8; display: block; margin: 2px 0 6px; }
     .upg-cost { font-size: 13px; font-weight: 800; color: #fbbf24; }
   </style>
@@ -63,7 +65,10 @@
 
   <div class="top-bar">
     <span class="user-name" id="username">👤 Игрок</span>
-    <span class="profit-badge">+<span id="passive-val">0</span> / сек</span>
+    <div class="right-top">
+      <span class="profit-badge">+<span id="passive-val">0</span> / сек</span>
+      <button class="sound-btn" id="sound-toggle" onclick="toggleSound()">🔊</button>
+    </div>
   </div>
 
   <div class="score-section">
@@ -71,7 +76,7 @@
     <div class="score-value" id="score">0</div>
   </div>
 
-  <div class="coin-container" id="coin-area">
+  <div class="coin-container">
     <div class="coin" id="coin">⚡</div>
   </div>
 
@@ -89,12 +94,12 @@
     <div class="shop">
       <button class="upgrade-btn" id="btn-tap" onclick="buyTap()">
         <span class="upg-title">👆 Сила тапа (Ур. <span id="tap-lvl">1</span>)</span>
-        <span class="upg-desc">+1 монета за нажатие</span>
+        <span class="upg-desc">+1 монета за клик</span>
         <span class="upg-cost">💰 <span id="tap-cost">50</span></span>
       </button>
       <button class="upgrade-btn" id="btn-auto" onclick="buyAuto()">
         <span class="upg-title">🤖 Авто-майнер (Ур. <span id="auto-lvl">0</span>)</span>
-        <span class="upg-desc">+2 монеты в секунду</span>
+        <span class="upg-desc">+2 монеты в сек</span>
         <span class="upg-cost">💰 <span id="auto-cost">100</span></span>
       </button>
     </div>
@@ -103,49 +108,49 @@
   <script>
     const tg = window.Telegram.WebApp;
     tg.ready();
-    tg.expand(); // Разворачивает игру на весь экран
+    tg.expand();
 
-    // Имя пользователя из Telegram
     if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
       document.getElementById('username').innerText = '👤 ' + tg.initDataUnsafe.user.first_name;
     }
 
-    // Состояние игры
-    let state = {
-      score: 0,
-      tapPower: 1,
-      tapLvl: 1,
-      tapCost: 50,
-      autoIncome: 0,
-      autoLvl: 0,
-      autoCost: 100,
-      energy: 500,
-      maxEnergy: 500
-    };
+    let soundOn = true;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-    // Загрузка сохранения из Telegram CloudStorage (или localStorage)
-    function loadGame() {
-      if (tg.CloudStorage) {
-        tg.CloudStorage.getItem('clicker_save', (err, val) => {
-          if (!err && val) {
-            state = { ...state, ...JSON.parse(val) };
-          }
-          updateUI();
-        });
-      } else {
-        const saved = localStorage.getItem('clicker_save');
-        if (saved) state = { ...state, ...JSON.parse(saved) };
-        updateUI();
-      }
+    function playTone(freq, duration) {
+      if (!soundOn) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
     }
 
-    // Сохранение прогресса
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('sound-toggle').innerText = soundOn ? '🔊' : '🔇';
+    }
+
+    let state = {
+      score: 0, tapPower: 1, tapLvl: 1, tapCost: 50,
+      autoIncome: 0, autoLvl: 0, autoCost: 100,
+      energy: 500, maxEnergy: 500
+    };
+
+    function loadGame() {
+      const saved = localStorage.getItem('clicker_save_v2');
+      if (saved) state = { ...state, ...JSON.parse(saved) };
+      updateUI();
+    }
+
     function saveGame() {
-      const data = JSON.stringify(state);
-      if (tg.CloudStorage) {
-        tg.CloudStorage.setItem('clicker_save', data);
-      }
-      localStorage.setItem('clicker_save', data);
+      localStorage.setItem('clicker_save_v2', JSON.stringify(state));
     }
 
     function updateUI() {
@@ -163,20 +168,16 @@
       document.getElementById('btn-auto').disabled = state.score < state.autoCost;
     }
 
-    // Обработка тапов (поддерживает мультитач несколькими пальцами)
     const coin = document.getElementById('coin');
     coin.addEventListener('pointerdown', (e) => {
       if (state.energy < state.tapPower) return;
 
       state.score += state.tapPower;
       state.energy -= state.tapPower;
+      playTone(520 + Math.random() * 120, 0.08);
 
-      // Вибрация телефона при нажатии
-      if (tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred('light');
-      }
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
 
-      // Всплывающая цифра +1
       const num = document.createElement('div');
       num.className = 'floating-num';
       num.innerText = '+' + state.tapPower;
@@ -194,6 +195,7 @@
         state.tapLvl++;
         state.tapPower++;
         state.tapCost = Math.floor(state.tapCost * 1.6);
+        playTone(780, 0.18);
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         saveGame();
         updateUI();
@@ -206,13 +208,13 @@
         state.autoLvl++;
         state.autoIncome += 2;
         state.autoCost = Math.floor(state.autoCost * 1.7);
+        playTone(880, 0.2);
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         saveGame();
         updateUI();
       }
     }
 
-    // Игровой цикл: пассивный доход и восстановление энергии каждую секунду
     setInterval(() => {
       if (state.autoIncome > 0) state.score += state.autoIncome;
       if (state.energy < state.maxEnergy) {
@@ -221,11 +223,8 @@
       updateUI();
     }, 1000);
 
-    // Автосохранение каждые 5 секунд
     setInterval(saveGame, 5000);
-
     loadGame();
   </script>
 </body>
-  </html>
-  
+</html>
