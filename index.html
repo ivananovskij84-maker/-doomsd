@@ -1,42 +1,117 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <script src="https://telegram.org"></script>
 <style>
-body{background:#0f172a;color:#fff;font-family:sans-serif;text-align:center;padding:20px;user-select:none}
-#s{font-size:50px;font-weight:bold;color:#fbbf24;margin:15px 0}
-#c{width:200px;height:200px;border-radius:50%;background:#f59e0b;border:8px solid #fef08a;font-size:80px;line-height:200px;margin:20px auto}
-#c:active{transform:scale(0.92)}
-button{background:#1e293b;color:#fff;border:2px solid #334155;padding:15px;border-radius:12px;width:46%;margin:4px;font-size:14px}
-button:disabled{opacity:0.4}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+body{background:radial-gradient(circle at top,#1e1b4b,#090d16);color:#fff;font-family:sans-serif;display:flex;flex-direction:column;justify-content:space-between;height:100vh;padding:12px;overflow:hidden;text-align:center}
+.top{display:flex;justify-content:space-between;background:rgba(255,255,255,.08);padding:8px 12px;border-radius:12px;font-size:13px;font-weight:bold}
+#rank{color:#38bdf8}#inc{color:#34d399}
+#score{font-size:44px;font-weight:900;color:#fbbf24;text-shadow:0 0 15px rgba(251,191,36,.4);margin:4px 0}
+#status{font-size:12px;color:#f472b6;font-weight:bold;min-height:16px}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;flex-grow:1}
+#coin{width:175px;height:175px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fde047,#f59e0b 65%,#b45309);border:7px solid #fef08a;box-shadow:0 0 30px rgba(245,158,11,.5);font-size:72px;line-height:160px;cursor:pointer;transition:transform .05s}
+#coin:active{transform:scale(.91)}
+#coin.fire{background:radial-gradient(circle at 30% 30%,#fca5a5,#ef4444 65%,#991b1b);border-color:#fecaca;box-shadow:0 0 45px #ef4444}
+.fbar{width:160px;height:7px;background:#1e293b;border-radius:99px;margin-top:10px;overflow:hidden}
+#ffill{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#ef4444);transition:width .1s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
+.rgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+button{background:#1e293b;color:#fff;border:1px solid #334155;padding:9px 4px;border-radius:11px;font-size:12px;font-weight:bold}
+button:active{background:#334155}
+button:disabled{opacity:.4}
+.rbtn{background:#4c1d95;border-color:#7c3aed}
+.allbtn{background:#991b1b;border-color:#ef4444}
+.gold{color:#fbbf24;display:block;margin-top:2px}
 </style>
 </head>
 <body>
-<div id="r">Бронза</div>
-<div id="s">0</div>
-<div>Энергия: <span id="e">500</span></div>
-<div id="c" onclick="tap()">⚡</div>
-<button id="b1" onclick="buy1()">Тап +1 (<span id="p1">50</span>)</button>
-<button id="b2" onclick="buy2()">Авто +3/с (<span id="p2">100</span>)</button>
+<div class="top"><span id="rank">🥉 Бронза</span><span>🔋 <span id="en">500</span>/500</span><span id="inc">+0/с</span></div>
+<div><div id="score">0</div><div id="status">Тапай быстрее для режима ЯРОСТИ!</div></div>
+<div class="mid"><div id="coin" onclick="tap()">⚡</div><div class="fbar"><div id="ffill"></div></div></div>
+<div>
+<div class="rgrid">
+<button class="rbtn" id="r1" onclick="bet(50)">🎰 Риск 50<span class="gold">x3 / x5</span></button>
+<button class="rbtn" id="r2" onclick="bet(250)">🎰 Риск 250<span class="gold">x3 / x5</span></button>
+<button class="allbtn" id="r3" onclick="betAll()">🔥 ВА-БАНК<span class="gold">ВСЁ ИЛИ 0</span></button>
+</div>
+<div class="grid">
+<button id="b1" onclick="buy(1)">👆 Сила (Ур.<span id="l1">1</span>)<span class="gold">💰 <span id="p1">50</span></span></button>
+<button id="b2" onclick="buy(2)">🤖 Ферма (Ур.<span id="l2">0</span>)<span class="gold">💰 <span id="p2">100</span></span></button>
+<button id="b3" onclick="buy(3)">💥 Крит (Ур.<span id="l3">0</span>)<span class="gold">💰 <span id="p3">200</span></span></button>
+<button id="b4" onclick="buy(4)">⚡ Заряд<span class="gold">💰 150</span></button>
+</div>
+</div>
 <script>
 try{Telegram.WebApp.expand()}catch(e){}
-var s=0,p=1,p1=50,a=0,p2=100,e=500;
+var d={s:0,p:1,l1:1,p1:50,a:0,l2:0,p2:100,cr:0,l3:0,p3:200,en:500};
+try{var sv=localStorage.getItem('ct_v6');if(sv)d=Object.assign(d,JSON.parse(sv))}catch(e){}
+var fg=0,fire=0;
+function save(){try{localStorage.setItem('ct_v6',JSON.stringify(d))}catch(e){}}
 function u(){
-document.getElementById('s').innerText=s;
-document.getElementById('e').innerText=e;
-document.getElementById('p1').innerText=p1;
-document.getElementById('p2').innerText=p2;
-document.getElementById('b1').disabled=s<p1;
-document.getElementById('b2').disabled=s<p2;
-document.getElementById('r').innerText=s>=5000?'👑 Легенда':s>=1000?'🥇 Золото':s>=200?'🥈 Серебро':'🥉 Бронза';
+document.getElementById('score').innerText=Math.floor(d.s);
+document.getElementById('en').innerText=Math.floor(d.en);
+document.getElementById('inc').innerText='+'+d.a+'/с';
+document.getElementById('l1').innerText=d.l1;document.getElementById('p1').innerText=d.p1;
+document.getElementById('l2').innerText=d.l2;document.getElementById('p2').innerText=d.p2;
+document.getElementById('l3').innerText=d.l3;document.getElementById('p3').innerText=d.p3;
+document.getElementById('b1').disabled=d.s<d.p1;
+document.getElementById('b2').disabled=d.s<d.p2;
+document.getElementById('b3').disabled=d.s<d.p3;
+document.getElementById('b4').disabled=d.s<150||d.en>=500;
+document.getElementById('r1').disabled=d.s<50;
+document.getElementById('r2').disabled=d.s<250;
+document.getElementById('r3').disabled=d.s<10;
+document.getElementById('ffill').style.width=fg+'%';
+var rk='🥉 Бронза',ic='⚡';
+if(d.s>=50000){rk='👑 Властелин';ic='👑'}
+else if(d.s>=10000){rk='💎 Алмаз';ic='💎'}
+else if(d.s>=2500){rk='🥇 Золото';ic='🔥'}
+else if(d.s>=500){rk='🥈 Серебро';ic='⚔️'}
+document.getElementById('rank').innerText=rk;
+document.getElementById('coin').innerText=fire>0?'💥':ic;
 }
-function tap(){if(e>=p){s+=p;e-=p;u()}}
-function buy1(){if(s>=p1){s-=p1;p++;p1=Math.floor(p1*1.6);u()}}
-function buy2(){if(s>=p2){s-=p2;a+=3;p2=Math.floor(p2*1.7);u()}}
-setInterval(function(){s+=a;if(e<500)e+=3;u()},1000);
+function tap(){
+if(fire<=0&&d.en<d.p)return;
+if(fire<=0)d.en-=d.p;
+var m=fire>0?3:1;
+var isCr=Math.random()*100<d.cr;
+if(isCr)m*=5;
+var add=d.p*m;d.s+=add;
+var st=document.getElementById('status');
+if(fire>0){st.innerText='🔥 ЯРОСТЬ x3! Осталось '+fire+'с'}
+else{
+st.innerText=isCr?'💥 КРИТ x5! +'+add:'+'+add+' монет';
+fg=Math.min(100,fg+7);
+if(fg>=100){fire=8;document.getElementById('coin').classList.add('fire')}
+}
+try{Telegram.WebApp.HapticFeedback.impactOccurred(isCr?'heavy':'light')}catch(e){}
 u();
+}
+function buy(t){
+if(t==1&&d.s>=d.p1){d.s-=d.p1;d.l1++;d.p++;d.p1=Math.floor(d.p1*1.6)}
+if(t==2&&d.s>=d.p2){d.s-=d.p2;d.l2++;d.a+=3;d.p2=Math.floor(d.p2*1.65)}
+if(t==3&&d.s>=d.p3){d.s-=d.p3;d.l3++;d.cr=Math.min(50,d.cr+5);d.p3=Math.floor(d.p3*1.75)}
+if(t==4&&d.s>=150){d.s-=150;d.en=500}
+save();u();
+}
+function bet(v){
+if(d.s<v)return;d.s-=v;var r=Math.random(),st=document.getElementById('status');
+if(r<.15){d.s+=v*5;st.innerText='🎉 ДЖЕКПОТ x5! +'+(v*5)}
+else if(r<.48){d.s+=v*3;st.innerText='✨ ПОБЕДА x3! +'+(v*3)}
+else{st.innerText='💀 Проигрыш! -'+v}
+save();u();
+}
+function betAll(){var v=Math.floor(d.s);if(v>=10)bet(v)}
+setInterval(function(){
+d.s+=d.a;if(d.en<500)d.en=Math.min(500,d.en+4);
+if(fire>0){fire--;if(fire<=0){fg=0;document.getElementById('coin').classList.remove('fire');document.getElementById('status').innerText='Ярость закончилась'}}
+else if(fg>0)fg=Math.max(0,fg-8);
+u();
+},1000);
+setInterval(save,4000);u();
 </script>
 </body>
 </html>
