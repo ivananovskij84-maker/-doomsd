@@ -6,69 +6,53 @@
   <title>Crypto Tap Clicker</title>
   <script src="https://telegram.org"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
-      background: radial-gradient(circle at top, #1e293b, #0f172a);
-      color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a; color: #f8fafc;
+      font-family: sans-serif;
       display: flex; flex-direction: column; justify-content: space-between;
       height: 100vh; padding: 16px; overflow: hidden;
     }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.06); padding: 10px 14px; border-radius: 14px; }
-    .user-name { font-weight: 600; font-size: 14px; color: #cbd5e1; }
-    .right-top { display: flex; gap: 8px; align-items: center; }
-    .profit-badge { font-size: 12px; background: #10b98122; color: #34d399; padding: 4px 8px; border-radius: 8px; font-weight: bold; }
-    .sound-btn { background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 4px 8px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 12px 16px; border-radius: 14px; }
+    .user-name { font-weight: bold; font-size: 15px; color: #cbd5e1; }
+    .profit-badge { font-size: 13px; background: #065f46; color: #34d399; padding: 4px 10px; border-radius: 8px; font-weight: bold; }
     
-    .score-section { text-align: center; margin-top: 8px; }
-    .score-title { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
-    .score-value { font-size: 46px; font-weight: 800; color: #fbbf24; text-shadow: 0 0 20px rgba(251,191,36,0.3); }
+    .score-section { text-align: center; margin-top: 10px; }
+    .score-title { font-size: 13px; color: #94a3b8; text-transform: uppercase; }
+    .score-value { font-size: 52px; font-weight: 800; color: #fbbf24; margin-top: 4px; }
 
-    .coin-container { display: flex; justify-content: center; align-items: center; flex-grow: 1; position: relative; }
+    .coin-container { display: flex; justify-content: center; align-items: center; flex-grow: 1; }
     .coin {
-      width: 205px; height: 205px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fde047, #f59e0b 60%, #b45309);
-      border: 8px solid #fef08a;
-      box-shadow: 0 12px 35px rgba(245, 158, 11, 0.4), inset 0 0 20px rgba(255,255,255,0.5);
+      width: 210px; height: 210px; border-radius: 50%;
+      background: #f59e0b; border: 8px solid #fef08a;
+      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.5);
       display: flex; justify-content: center; align-items: center;
-      font-size: 72px; cursor: pointer; transition: transform 0.06s ease;
+      font-size: 80px; cursor: pointer;
     }
-    .coin:active { transform: scale(0.93); }
+    .coin:active { transform: scale(0.92); background: #d97706; }
 
-    .floating-num {
-      position: absolute; font-size: 26px; font-weight: 800; color: #fff;
-      pointer-events: none; animation: floatUp 0.8s ease-out forwards;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
-    }
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(-90px) scale(1.2); }
-    }
-
-    .energy-box { margin-bottom: 12px; }
-    .energy-text { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; color: #cbd5e1; font-weight: 600; }
-    .energy-bar-bg { width: 100%; height: 10px; background: #334155; border-radius: 99px; overflow: hidden; }
-    .energy-bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #06b6d4); width: 100%; transition: width 0.2s; }
+    .energy-box { margin-bottom: 14px; }
+    .energy-text { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; font-weight: bold; }
+    .energy-bar-bg { width: 100%; height: 12px; background: #334155; border-radius: 10px; overflow: hidden; }
+    .energy-bar-fill { height: 100%; background: #3b82f6; width: 100%; }
 
     .shop { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .upgrade-btn {
-      background: #1e293b; border: 1px solid #334155; border-radius: 14px;
-      padding: 12px; color: white; text-align: left; cursor: pointer;
+      background: #1e293b; border: 2px solid #334155; border-radius: 14px;
+      padding: 12px; color: white; text-align: left;
     }
     .upgrade-btn:active { background: #334155; }
-    .upgrade-btn:disabled { opacity: 0.45; }
-    .upg-title { font-size: 13px; font-weight: 700; display: block; }
-    .upg-desc { font-size: 11px; color: #94a3b8; display: block; margin: 2px 0 6px; }
-    .upg-cost { font-size: 13px; font-weight: 800; color: #fbbf24; }
+    .upgrade-btn:disabled { opacity: 0.4; }
+    .upg-title { font-size: 14px; font-weight: bold; display: block; }
+    .upg-desc { font-size: 12px; color: #94a3b8; display: block; margin: 4px 0; }
+    .upg-cost { font-size: 14px; font-weight: bold; color: #fbbf24; }
   </style>
 </head>
 <body>
 
   <div class="top-bar">
     <span class="user-name" id="username">👤 Игрок</span>
-    <div class="right-top">
-      <span class="profit-badge">+<span id="passive-val">0</span> / сек</span>
-      <button class="sound-btn" id="sound-toggle" onclick="toggleSound()">🔊</button>
-    </div>
+    <span class="profit-badge">+<span id="passive-val">0</span> / сек</span>
   </div>
 
   <div class="score-section">
@@ -77,14 +61,14 @@
   </div>
 
   <div class="coin-container">
-    <div class="coin" id="coin">⚡</div>
+    <div class="coin" id="coin" onclick="tapCoin()">⚡</div>
   </div>
 
   <div>
     <div class="energy-box">
       <div class="energy-text">
         <span>🔋 Энергия</span>
-        <span><span id="energy">500</span> / <span id="max-energy">500</span></span>
+        <span><span id="energy">500</span> / 500</span>
       </div>
       <div class="energy-bar-bg">
         <div class="energy-bar-fill" id="energy-fill"></div>
@@ -94,137 +78,91 @@
     <div class="shop">
       <button class="upgrade-btn" id="btn-tap" onclick="buyTap()">
         <span class="upg-title">👆 Сила тапа (Ур. <span id="tap-lvl">1</span>)</span>
-        <span class="upg-desc">+1 монета за клик</span>
+        <span class="upg-desc">+1 за нажатие</span>
         <span class="upg-cost">💰 <span id="tap-cost">50</span></span>
       </button>
       <button class="upgrade-btn" id="btn-auto" onclick="buyAuto()">
-        <span class="upg-title">🤖 Авто-майнер (Ур. <span id="auto-lvl">0</span>)</span>
-        <span class="upg-desc">+2 монеты в сек</span>
+        <span class="upg-title">🤖 Авто-доход (Ур. <span id="auto-lvl">0</span>)</span>
+        <span class="upg-desc">+2 в секунду</span>
         <span class="upg-cost">💰 <span id="auto-cost">100</span></span>
       </button>
     </div>
   </div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    try {
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+        if (window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+          document.getElementById('username').innerText = '👤 ' + window.Telegram.WebApp.initDataUnsafe.user.first_name;
+        }
+      }
+    } catch (e) {}
 
-    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-      document.getElementById('username').innerText = '👤 ' + tg.initDataUnsafe.user.first_name;
-    }
-
-    let soundOn = true;
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
-    function playTone(freq, duration) {
-      if (!soundOn) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    }
-
-    function toggleSound() {
-      soundOn = !soundOn;
-      document.getElementById('sound-toggle').innerText = soundOn ? '🔊' : '🔇';
-    }
-
-    let state = {
-      score: 0, tapPower: 1, tapLvl: 1, tapCost: 50,
-      autoIncome: 0, autoLvl: 0, autoCost: 100,
-      energy: 500, maxEnergy: 500
-    };
-
-    function loadGame() {
-      const saved = localStorage.getItem('clicker_save_v2');
-      if (saved) state = { ...state, ...JSON.parse(saved) };
-      updateUI();
-    }
-
-    function saveGame() {
-      localStorage.setItem('clicker_save_v2', JSON.stringify(state));
-    }
+    var score = 0;
+    var tapPower = 1;
+    var tapLvl = 1;
+    var tapCost = 50;
+    var autoIncome = 0;
+    var autoLvl = 0;
+    var autoCost = 100;
+    var energy = 500;
 
     function updateUI() {
-      document.getElementById('score').innerText = Math.floor(state.score);
-      document.getElementById('passive-val').innerText = state.autoIncome;
-      document.getElementById('tap-lvl').innerText = state.tapLvl;
-      document.getElementById('tap-cost').innerText = state.tapCost;
-      document.getElementById('auto-lvl').innerText = state.autoLvl;
-      document.getElementById('auto-cost').innerText = state.autoCost;
-      document.getElementById('energy').innerText = Math.floor(state.energy);
-      document.getElementById('max-energy').innerText = state.maxEnergy;
-      document.getElementById('energy-fill').style.width = (state.energy / state.maxEnergy * 100) + '%';
+      document.getElementById('score').innerText = Math.floor(score);
+      document.getElementById('passive-val').innerText = autoIncome;
+      document.getElementById('tap-lvl').innerText = tapLvl;
+      document.getElementById('tap-cost').innerText = tapCost;
+      document.getElementById('auto-lvl').innerText = autoLvl;
+      document.getElementById('auto-cost').innerText = autoCost;
+      document.getElementById('energy').innerText = Math.floor(energy);
+      document.getElementById('energy-fill').style.width = (energy / 500 * 100) + '%';
 
-      document.getElementById('btn-tap').disabled = state.score < state.tapCost;
-      document.getElementById('btn-auto').disabled = state.score < state.autoCost;
+      document.getElementById('btn-tap').disabled = (score < tapCost);
+      document.getElementById('btn-auto').disabled = (score < autoCost);
     }
 
-    const coin = document.getElementById('coin');
-    coin.addEventListener('pointerdown', (e) => {
-      if (state.energy < state.tapPower) return;
-
-      state.score += state.tapPower;
-      state.energy -= state.tapPower;
-      playTone(520 + Math.random() * 120, 0.08);
-
-      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-
-      const num = document.createElement('div');
-      num.className = 'floating-num';
-      num.innerText = '+' + state.tapPower;
-      num.style.left = (e.clientX - 20) + 'px';
-      num.style.top = (e.clientY - 40) + 'px';
-      document.body.appendChild(num);
-      setTimeout(() => num.remove(), 800);
-
+    function tapCoin() {
+      if (energy < tapPower) return;
+      score = score + tapPower;
+      energy = energy - tapPower;
+      try {
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+          window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+        }
+      } catch (e) {}
       updateUI();
-    });
+    }
 
     function buyTap() {
-      if (state.score >= state.tapCost) {
-        state.score -= state.tapCost;
-        state.tapLvl++;
-        state.tapPower++;
-        state.tapCost = Math.floor(state.tapCost * 1.6);
-        playTone(780, 0.18);
-        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-        saveGame();
+      if (score >= tapCost) {
+        score = score - tapCost;
+        tapLvl = tapLvl + 1;
+        tapPower = tapPower + 1;
+        tapCost = Math.floor(tapCost * 1.6);
         updateUI();
       }
     }
 
     function buyAuto() {
-      if (state.score >= state.autoCost) {
-        state.score -= state.autoCost;
-        state.autoLvl++;
-        state.autoIncome += 2;
-        state.autoCost = Math.floor(state.autoCost * 1.7);
-        playTone(880, 0.2);
-        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-        saveGame();
+      if (score >= autoCost) {
+        score = score - autoCost;
+        autoLvl = autoLvl + 1;
+        autoIncome = autoIncome + 2;
+        autoCost = Math.floor(autoCost * 1.7);
         updateUI();
       }
     }
 
-    setInterval(() => {
-      if (state.autoIncome > 0) state.score += state.autoIncome;
-      if (state.energy < state.maxEnergy) {
-        state.energy = Math.min(state.maxEnergy, state.energy + 3);
-      }
+    setInterval(function() {
+      if (autoIncome > 0) score = score + autoIncome;
+      if (energy < 500) energy = Math.min(500, energy + 3);
       updateUI();
     }, 1000);
 
-    setInterval(saveGame, 5000);
-    loadGame();
+    updateUI();
   </script>
 </body>
-</html>
+  </html>
+  
