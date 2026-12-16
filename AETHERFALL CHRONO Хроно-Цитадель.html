@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#07080c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>AETHERFALL: CHRONO — Хроно-Цитадель</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  /* Design tokens and responsive layout variables for Telegram Mini App & mobile/desktop */
+  :root {
+    --bg: #07080c;
+    --bg-elev: #0e1118;
+    --card: #121620;
+    --card-2: #171c28;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f3f5f9;
+    --muted: #8c95a8;
+    --accent: #ef233c;
+    --accent-2: #00e5ff;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Ambient radial glow across the viewport */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(239, 35, 60, 0.14), transparent 55%),
+      radial-gradient(circle at 85% 20%, rgba(0, 229, 255, 0.08), transparent 45%);
+    z-index: 0;
+  }
+
+  /* ================= SPLASH / LOADING SCREEN ================= */
+  #splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: calc(20px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
+    background:
+      radial-gradient(circle at 50% 24%, rgba(239, 35, 60, 0.22), transparent 60%),
+      repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.02) 0px,
+        rgba(255, 255, 255, 0.02) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      #06070a;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  #splash-screen.hidden {
+    opacity: 0;
+    transform: scale(1.03);
+    pointer-events: none;
+    display: none;
+  }
+
+  .splash-top-bar {
+    width: 100%;
+    max-width: 540px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .tg-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: rgba(34, 158, 217, 0.18);
+    border: 1px solid rgba(34, 158, 217, 0.5);
+    color: #7cd4ff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .tg-pill:active {
+    transform: scale(0.96);
+    background: rgba(34, 158, 217, 0.3);
+  }
+
+  .version-badge {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+
+  .splash-center {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .game-title {
+    margin: 0;
+    font-size: clamp(26px, 6.5vw, 38px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+    text-shadow: 0 0 24px rgba(239, 35, 60, 0.45);
+  }
+
+  .game-title span.cyan {
+    color: var(--accent-2);
+    text-shadow: 0 0 20px rgba(0, 229, 255, 0.35);
+  }
+
+  .season-tag {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 5px;
+    box-shadow: 0 6px 20px rgba(239, 35, 60, 0.45);
+  }
+
+  .logo-wrap {
+    width: clamp(128px, 32vw, 172px);
+    height: clamp(128px, 32vw, 172px);
+    margin: 4px 0;
+    display: grid;
+    place-items: center;
+    filter: drop-shadow(0 12px 28px rgba(239, 35, 60, 0.35));
+  }
+
+  @keyframes spinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .gear-spin {
+    transform-origin: 100px 44px;
+    animation: spinSlow 10s linear infinite;
+  }
+
+  .tip-box {
+    width: 100%;
+    background: rgba(18, 22, 32, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+  }
+
+  .tip-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .tip-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.4;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .splash-bottom {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 26px;
+    background: #141822;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #b91c1c, var(--accent), #ff596d);
+    transition: width 0.2s ease;
+  }
+
+  .progress-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), #c81d32);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(239, 35, 60, 0.35);
+    transition: transform 0.14s ease, opacity 0.2s ease;
+    touch-action: manipulation;
+  }
+
+  .btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost-skip {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 6px 10px;
+    touch-action: manipulation;
+  }
+
+  /* ================= MAIN APP SHELL ================= */
+  #app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(78px + var(--safe-bottom));
+  }
+
+  .top-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(10, 13, 20, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: calc(10px + var(--safe-top)) 14px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand-name {
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.4px;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .header-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .plus-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    width: 22px;
+    height: 22px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    touch-action: manipulation;
+  }
+
+  .icon-btn.active-audio {
+    border-color: var(--accent-2);
+    color: var(--accent-2);
+    background: rgba(0, 229, 255, 0.1);
+  }
+
+  .icon-btn.tg-btn {
+    border-color: rgba(34, 158, 217, 0.5);
+    color: #7cd4ff;
+    background: rgba(34, 158, 217, 0.14);
+  }
+
+  /* Server Reboot Banner */
+  .server-bar {
+    margin: 12px 14px 0;
+    background: linear-gradient(90deg, rgba(34, 197, 94, 0.12), rgba(18, 22, 32, 0.95));
+    border: 1px solid rgba(34, 197, 94, 0.28);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .server-info strong {
+    display: block;
+    font-size: 13px;
+  }
+
+  .server-info span {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .btn-reboot {
+    background: #1f2937;
+    color: #fff;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .btn-reboot.boosted {
+    background: rgba(34, 197, 94, 0.2);
+    border-color: var(--ok);
+    color: #86efac;
+  }
+
+  /* Responsive 2-column desktop, 1-column mobile layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 14px;
+  }
+
+  @media (min-width: 860px) {
+    .main-grid {
+      grid-template-columns: 1.08fr 0.92fr;
+      align-items: start;
+    }
+  }
+
+  .citadel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .citadel-header {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .shield-meter {
+    flex: 1;
+    min-width: 170px;
+  }
+
+  .shield-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-family: var(--mono);
+    margin-bottom: 5px;
+  }
+
+  .bar-bg {
+    height: 8px;
+    background: #0b0e14;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-2), #3b82f6);
+    transition: width 0.25s ease;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(210px, 34vw, 300px);
+    background: #080b12;
+  }
+
+  #battle-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .skills-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-elev);
+  }
+
+  .skill-btn {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 6px;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    touch-action: manipulation;
+  }
+
+  .skill-btn:active {
+    transform: scale(0.96);
+  }
+
+  .res-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .res-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .res-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .res-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .res-name {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .res-rates {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .res-rates .plus {
+    color: var(--ok);
+    font-weight: 700;
+  }
+
+  .res-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .res-amount {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .res-cap {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .panel {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .panel.active {
+    display: flex;
+  }
+
+  .item-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .item-meta strong {
+    display: block;
+    font-size: 14px;
+  }
+
+  .item-meta small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+
+  .btn-upgrade {
+    background: #1e293b;
+    color: #fff;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+
+  .btn-upgrade:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .tg-community-box {
+    background: linear-gradient(135deg, rgba(34, 158, 217, 0.16), rgba(18, 22, 32, 0.95));
+    border: 1px solid rgba(34, 158, 217, 0.4);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .btn-tg {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 11px;
+    background: #229ed9;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* Bottom navigation bar */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    background: rgba(10, 13, 20, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    padding: 6px 8px calc(6px + var(--safe-bottom));
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 7px 4px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .nav-btn.active {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .nav-btn span.ico {
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(84px + var(--safe-bottom));
+    transform: translateX(-50%) translateY(12px);
+    background: #182030;
+    color: #fff;
+    border: 1px solid var(--accent-2);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 1000;
+    white-space: nowrap;
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= SPLASH / LOADING SCREEN ================= -->
+<section id="splash-screen" aria-label="Загрузка игры">
+  <div class="splash-top-bar">
+    <a class="tg-pill tg-link" href="https://t.me/Dooms0238" target="_blank" rel="noopener noreferrer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+      </svg>
+      <span>Telegram @Dooms0238</span>
+    </a>
+    <div class="version-badge">v1.0.6-twa</div>
+  </div>
+
+  <div class="splash-center">
+    <h1 class="game-title">AETHERFALL: <span class="cyan">CHRONO</span></h1>
+    <div class="season-tag">Alpha Season</div>
+
+    <!-- Custom SVG emblem featuring rotating chrono gear and sentinel mask -->
+    <div class="logo-wrap" aria-hidden="true">
+      <svg viewBox="0 0 200 200" width="100%" height="100%">
+        <defs>
+          <linearGradient id="metalGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e2e8f0" />
+            <stop offset="100%" stop-color="#64748b" />
+          </linearGradient>
+          <linearGradient id="crimsonGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff4d6d" />
+            <stop offset="100%" stop-color="#b91c1c" />
+          </linearGradient>
+        </defs>
+        <g class="gear-spin">
+          <circle cx="100" cy="44" r="24" fill="url(#crimsonGrad)" />
+          <g fill="url(#crimsonGrad)">
+            <rect x="96" y="13" width="8" height="8" rx="2" />
+            <rect x="96" y="67" width="8" height="8" rx="2" />
+            <rect x="69" y="40" width="8" height="8" rx="2" />
+            <rect x="123" y="40" width="8" height="8" rx="2" />
+            <rect x="77" y="18" width="8" height="8" rx="2" transform="rotate(45 81 22)" />
+            <rect x="115" y="56" width="8" height="8" rx="2" transform="rotate(45 119 60)" />
+            <rect x="115" y="18" width="8" height="8" rx="2" transform="rotate(-45 119 22)" />
+            <rect x="77" y="56" width="8" height="8" rx="2" transform="rotate(-45 81 60)" />
+          </g>
+          <circle cx="100" cy="44" r="10" fill="#07080c" />
+        </g>
+
+        <path d="M52 72 Q100 54 148 72 L142 126 L118 158 L100 146 L82 158 L58 126 Z"
+              fill="url(#metalGrad)" stroke="#1e293b" stroke-width="3" />
+        <path d="M66 96 L93 102 L86 113 L68 109 Z" fill="#07080c" />
+        <path d="M134 96 L107 102 L114 113 L132 109 Z" fill="#07080c" />
+        <circle cx="79" cy="104" r="4" fill="#ef233c" />
+        <circle cx="121" cy="104" r="4" fill="#ef233c" />
+        <polygon points="100,106 93,124 107,124" fill="#0f172a" />
+        <g stroke="#1e293b" stroke-width="2.5" stroke-linecap="round">
+          <line x1="82" y1="133" x2="118" y2="133" />
+          <line x1="86" y1="139" x2="114" y2="139" />
+          <line x1="90" y1="131" x2="90" y2="141" />
+          <line x1="100" y1="131" x2="100" y2="141" />
+          <line x1="110" y1="131" x2="110" y2="141" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="tip-box">
+      <div class="tip-label">Совет для хроно-оператора</div>
+      <div class="tip-text" id="splash-tip">Нажимайте прямо по аномалиям на радаре, чтобы наносить орбитальный урон.</div>
+    </div>
+  </div>
+
+  <div class="splash-bottom">
+    <div class="progress-track">
+      <div class="progress-fill" id="load-bar"></div>
+      <div class="progress-label" id="load-label">REQUESTING_CHRONO_DATA... 0%</div>
+    </div>
+    <button class="btn-primary" id="enter-game-btn" type="button">ВОЙТИ В ЦИТАДЕЛЬ</button>
+    <button class="btn-ghost-skip" id="skip-splash-btn" type="button">Пропустить загрузку</button>
+  </div>
+</section>
+
+<!-- ================= MAIN GAME APP ================= -->
+<div id="app">
+  <header class="top-header">
+    <div class="brand-group">
+      <div>
+        <div class="brand-name">AETHERFALL <span style="color:var(--accent-2)">CHRONO</span></div>
+        <div class="brand-sub" id="wave-status">ВОЛНА #1 • ГОТОВНОСТЬ</div>
+      </div>
+    </div>
+
+    <div class="header-pills">
+      <div class="stat-chip" title="Хроно-кристаллы">
+        <span>💠</span>
+        <strong id="crystals-val">25</strong>
+        <button class="plus-btn" id="synth-crystal-btn" type="button" title="Синтезировать кристалл из 200 Урана и 200 Угля">+</button>
+      </div>
+
+      <button class="icon-btn active-audio" id="music-toggle-btn" type="button">
+        <span>🎵</span>
+        <span id="music-label">Музыка: ВКЛ</span>
+      </button>
+
+      <a class="icon-btn tg-btn tg-link" href="https://t.me/Dooms0238" target="_blank" rel="noopener noreferrer" title="Открыть Telegram-канал">
+        <span>✈️</span>
+        <span>@Dooms0238</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="server-bar">
+    <div class="server-info">
+      <strong>Сервер хроно-производства</strong>
+      <span id="reboot-status">Статус: норма • Нажмите «Ребут» для ×2 добычи на 120с</span>
+    </div>
+    <button class="btn-reboot" id="reboot-btn" type="button">Ребут</button>
+  </div>
+
+  <main class="main-grid">
+    <section class="citadel-card">
+      <div class="citadel-header">
+        <div class="shield-meter">
+          <div class="shield-label">
+            <span>КУПОЛ «ЭГИДА-09»</span>
+            <span id="shield-text">100 / 100</span>
+          </div>
+          <div class="bar-bg">
+            <div class="bar-fill" id="shield-bar" style="width:100%"></div>
+          </div>
+        </div>
+        <button class="btn-upgrade" id="call-wave-btn" type="button">Вызвать волну</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="battle-canvas"></canvas>
+      </div>
+
+      <div class="skills-row">
+        <button class="skill-btn" id="skill-emp" type="button">⚡ ЭМИ-Удар</button>
+        <button class="skill-btn" id="skill-repair" type="button">🛡️ Ремонт +35</button>
+        <button class="skill-btn" id="skill-overdrive" type="button">🔥 Овердрайв</button>
+      </div>
+    </section>
+
+    <section>
+      <!-- World & Resources Panel -->
+      <div class="panel active" id="panel-world">
+        <div class="res-list">
+          <div class="res-card">
+            <div class="res-left">
+              <div class="res-icon">🟢</div>
+              <div>
+                <div class="res-name">Уран</div>
+                <div class="res-rates">
+                  <span class="plus" id="uranium-rate">+24/ч</span> • расход <span id="uranium-use">-0/ч</span>
+                </div>
+              </div>
+            </div>
+            <div class="res-right">
+              <div class="res-amount" id="uranium-val">350</div>
+              <div class="res-cap" id="uranium-cap">макс. / 5.0k</div>
+            </div>
+          </div>
+
+          <div class="res-card">
+            <div class="res-left">
+              <div class="res-icon">🪨</div>
+              <div>
+                <div class="res-name">Уголь</div>
+                <div class="res-rates">
+                  <span class="plus" id="coal-rate">+150/ч</span> • расход <span id="coal-use">-0/ч</span>
+                </div>
+              </div>
+            </div>
+            <div class="res-right">
+              <div class="res-amount" id="coal-val">600</div>
+              <div class="res-cap" id="coal-cap">макс. / 8.0k</div>
+            </div>
+          </div>
+
+          <div class="res-card">
+            <div class="res-left">
+              <div class="res-icon">⚙️</div>
+              <div>
+                <div class="res-name">Сплавы</div>
+                <div class="res-rates">
+                  <span class="plus" id="alloy-rate">+65/ч</span> • расход <span id="alloy-use">-0/ч</span>
+                </div>
+              </div>
+            </div>
+            <div class="res-right">
+              <div class="res-amount" id="alloy-val">220</div>
+              <div class="res-cap" id="alloy-cap">макс. / 4.0k</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Production Buildings Panel -->
+      <div class="panel" id="panel-prod"></div>
+
+      <!-- Defense Upgrades Panel -->
+      <div class="panel" id="panel-def"></div>
+
+      <!-- Telegram Community & Reset Panel -->
+      <div class="panel" id="panel-comm">
+        <div class="tg-community-box">
+          <div style="font-size:16px;font-weight:800;">Официальный канал проекта</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.45;">
+            Следите за патчами, промокодами и новыми сезонами хроно-цитадели в нашем Telegram-канале.
+          </div>
+          <div class="tg-actions">
+            <a class="btn-tg tg-link" href="https://t.me/Dooms0238" target="_blank" rel="noopener noreferrer">
+              <span>✈️</span>
+              <span>Перейти в @Dooms0238</span>
+            </a>
+            <button class="btn-upgrade" id="claim-tg-bonus-btn" type="button">Забрать бонус +15 💠</button>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-meta">
+            <strong>Сброс сохранения</strong>
+            <small>Очистить локальный прогресс и начать заново</small>
+          </div>
+          <button class="btn-upgrade" id="reset-save-btn" type="button">Сбросить</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav" aria-label="Навигация">
+  <button class="nav-btn active" data-tab="world" type="button">
+    <span class="ico">🌐</span>
+    <span>Мир</span>
+  </button>
+  <button class="nav-btn" data-tab="prod" type="button">
+    <span class="ico">⚙️</span>
+    <span>Производство</span>
+  </button>
+  <button class="nav-btn" data-tab="def" type="button">
+    <span class="ico">🛡️</span>
+    <span>Оборона</span>
+  </button>
+  <button class="nav-btn" data-tab="comm" type="button">
+    <span class="ico">📡</span>
+    <span>Канал</span>
+  </button>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  const SAVE_KEY = "aetherfall_chrono_save_v1";
+  const TG_URL = "https://t.me/Dooms0238";
+
+  // Initialize Telegram WebApp SDK safely inside mini app or standalone browser
+  const twa = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+  if (twa) {
+    try {
+      twa.ready();
+      if (typeof twa.expand === "function") twa.expand();
+      if (typeof twa.disableVerticalSwipes === "function") twa.disableVerticalSwipes();
+    } catch (_) {}
+  }
+
+  function haptic(style = "light") {
+    try {
+      if (twa && twa.HapticFeedback && typeof twa.HapticFeedback.impactOccurred === "function") {
+        twa.HapticFeedback.impactOccurred(style);
+      }
+    } catch (_) {}
+  }
+
+  function openTelegramChannel(e) {
+    if (e) e.preventDefault();
+    haptic("light");
+    try {
+      if (twa && typeof twa.openTelegramLink === "function") {
+        twa.openTelegramLink(TG_URL);
+        return;
+      }
+    } catch (_) {}
+    window.open(TG_URL, "_blank", "noopener,noreferrer");
+  }
+
+  document.querySelectorAll(".tg-link").forEach((el) => {
+    el.addEventListener("click", openTelegramChannel);
+  });
+
+  const TIPS = [
+    "Нажимайте прямо по аномалиям на радаре, чтобы наносить орбитальный урон.",
+    "Кнопка «Ребут» удваивает добычу ресурсов на 120 секунд.",
+    "Улучшайте хранилища и генераторы, чтобы купол выдерживал сильные волны.",
+    "Загляните в раздел «Канал» (@Dooms0238), чтобы получить стартовый бонус кристаллов."
+  ];
+
+  function cloneDefaultState() {
+    return {
+      uranium: 350,
+      coal: 600,
+      alloy: 220,
+      crystals: 25,
+      shield: 100,
+      maxShield: 100,
+      wave: 1,
+      rebootUntil: 0,
+      tgBonusClaimed: false,
+      buildings: {
+        extractor: { name: "Хроно-экстрактор Урана", desc: "Увеличивает добычу Урана", lvl: 1, baseCostAlloy: 60, baseCostCoal: 120, res: "uranium", ratePerHour: 24 },
+        kiln: { name: "Гео-печь Угля", desc: "Увеличивает добычу Угля", lvl: 1, baseCostAlloy: 50, baseCostCoal: 80, res: "coal", ratePerHour: 150 },
+        foundry: { name: "Литейный цех Сплавов", desc: "Увеличивает производство Сплавов", lvl: 1, baseCostAlloy: 70, baseCostCoal: 140, res: "alloy", ratePerHour: 65 },
+        vault: { name: "Склад-накопитель", desc: "Повышает лимит всех хранилищ", lvl: 1, baseCostAlloy: 90, baseCostCoal: 180, res: "cap", ratePerHour: 0 }
+      },
+      defenses: {
+        turret: { name: "Лазерная турель", desc: "Авто-огонь по аномалиям", lvl: 1, baseCostAlloy: 80, baseCostUranium: 25, dps: 14 },
+        shieldGen: { name: "Усилитель купола", desc: "+25 к макс. прочности купола и реген", lvl: 1, baseCostAlloy: 100, baseCostUranium: 30, shieldBonus: 25 }
+      }
+    };
+  }
+
+  // Safe storage wrapper with in-memory fallback for restricted WebViews
+  let memStorage = {};
+  function readStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (_) {
+      return memStorage[key] || null;
+    }
+  }
+  function writeStorage(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (_) {
+      memStorage[key] = val;
+    }
+  }
+  function clearStorageKey(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch (_) {}
+    delete memStorage[key];
+  }
+
+  function loadState() {
+    const base = cloneDefaultState();
+    try {
+      const raw = readStorage(SAVE_KEY);
+      if (!raw) return base;
+      const parsed = JSON.parse(raw);
+      return {
+        ...base,
+        ...parsed,
+        buildings: {
+          ...base.buildings,
+          ...(parsed.buildings || {})
+        },
+        defenses: {
+          ...base.defenses,
+          ...(parsed.defenses || {})
+        }
+      };
+    } catch (_) {
+      return base;
+    }
+  }
+
+  let state = loadState();
+  let musicEnabled = true;
+  let audioCtx = null;
+  let musicTimer = null;
+
+  // Web Audio API synthesizer for UI feedback and ambient loop
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function playTone(freq, duration = 0.12, type = "sine", vol = 0.06) {
+    if (!musicEnabled || !audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    } catch (_) {}
+  }
+
+  const notes = [110, 130.81, 146.83, 164.81, 196, 164.81, 146.83, 130.81];
+  let noteIdx = 0;
+
+  function startMusicLoop() {
+    if (musicTimer) clearInterval(musicTimer);
+    musicTimer = setInterval(() => {
+      if (!musicEnabled || !audioCtx || audioCtx.state !== "running") return;
+      playTone(notes[noteIdx % notes.length], 0.32, "triangle", 0.035);
+      noteIdx++;
+    }, 420);
+  }
+
+  const toastEl = document.getElementById("toast");
+  let toastTimeout = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toastEl.classList.remove("show"), 2200);
+  }
+
+  function saveState() {
+    writeStorage(SAVE_KEY, JSON.stringify(state));
+  }
+
+  function getStorageCap() {
+    const vaultLvl = state.buildings.vault.lvl;
+    return {
+      uranium: Math.round(5000 * Math.pow(1.35, vaultLvl - 1)),
+      coal: Math.round(8000 * Math.pow(1.35, vaultLvl - 1)),
+      alloy: Math.round(4000 * Math.pow(1.35, vaultLvl - 1))
+    };
+  }
+
+  function isRebootActive() {
+    return Date.now() < state.rebootUntil;
+  }
+
+  function getHourlyRates() {
+    const mult = isRebootActive() ? 2 : 1;
+    const b = state.buildings;
+    return {
+      uranium: Math.round(b.extractor.ratePerHour * Math.pow(1.28, b.extractor.lvl - 1) * mult),
+      coal: Math.round(b.kiln.ratePerHour * Math.pow(1.28, b.kiln.lvl - 1) * mult),
+      alloy: Math.round(b.foundry.ratePerHour * Math.pow(1.28, b.foundry.lvl - 1) * mult)
+    };
+  }
+
+  function fmtNum(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + "k";
+    return Math.floor(n).toString();
+  }
+
+  function renderAll() {
+    const caps = getStorageCap();
+    const rates = getHourlyRates();
+
+    state.uranium = Math.min(state.uranium, caps.uranium);
+    state.coal = Math.min(state.coal, caps.coal);
+    state.alloy = Math.min(state.alloy, caps.alloy);
+    state.maxShield = 100 + (state.defenses.shieldGen.lvl - 1) * 25;
+    state.shield = Math.min(state.shield, state.maxShield);
+
+    document.getElementById("crystals-val").textContent = state.crystals;
+    document.getElementById("uranium-val").textContent = fmtNum(state.uranium);
+    document.getElementById("coal-val").textContent = fmtNum(state.coal);
+    document.getElementById("alloy-val").textContent = fmtNum(state.alloy);
+
+    document.getElementById("uranium-cap").textContent = "макс. / " + fmtNum(caps.uranium);
+    document.getElementById("coal-cap").textContent = "макс. / " + fmtNum(caps.coal);
+    document.getElementById("alloy-cap").textContent = "макс. / " + fmtNum(caps.alloy);
+
+    document.getElementById("uranium-rate").textContent = "+" + rates.uranium + "/ч";
+    document.getElementById("coal-rate").textContent = "+" + rates.coal + "/ч";
+    document.getElementById("alloy-rate").textContent = "+" + rates.alloy + "/ч";
+
+    const shieldPct = Math.max(0, Math.min(100, (state.shield / state.maxShield) * 100));
+    document.getElementById("shield-bar").style.width = shieldPct + "%";
+    document.getElementById("shield-text").textContent = `${Math.ceil(state.shield)} / ${state.maxShield}`;
+
+    const rebootBtn = document.getElementById("reboot-btn");
+    const rebootStatus = document.getElementById("reboot-status");
+    if (isRebootActive()) {
+      const rem = Math.ceil((state.rebootUntil - Date.now()) / 1000);
+      rebootBtn.textContent = `×2 (${rem}с)`;
+      rebootBtn.classList.add("boosted");
+      rebootStatus.textContent = `Активен разгон ×2 добычи • осталось ${rem}с`;
+    } else {
+      rebootBtn.textContent = "Ребут";
+      rebootBtn.classList.remove("boosted");
+      rebootStatus.textContent = "Статус: норма • Нажмите «Ребут» для ×2 добычи на 120с";
+    }
+
+    renderProductionPanel();
+    renderDefensePanel();
+
+    const tgBonusBtn = document.getElementById("claim-tg-bonus-btn");
+    if (tgBonusBtn) {
+      tgBonusBtn.disabled = state.tgBonusClaimed;
+      tgBonusBtn.textContent = state.tgBonusClaimed ? "Бонус получен ✓" : "Забрать бонус +15 💠";
+    }
+  }
+
+  function renderProductionPanel() {
+    const container = document.getElementById("panel-prod");
+    container.innerHTML = "";
+    Object.entries(state.buildings).forEach(([key, b]) => {
+      const costAlloy = Math.round(b.baseCostAlloy * Math.pow(1.45, b.lvl - 1));
+      const costCoal = Math.round(b.baseCostCoal * Math.pow(1.45, b.lvl - 1));
+      const canAfford = state.alloy >= costAlloy && state.coal >= costCoal;
+
+      const row = document.createElement("div");
+      row.className = "item-card";
+      row.innerHTML = `
+        <div class="item-meta">
+          <strong>${b.name} <span style="color:var(--accent-2)">Ур.${b.lvl}</span></strong>
+          <small>${b.desc}</small>
+        </div>
+        <button class="btn-upgrade" ${canAfford ? "" : "disabled"} type="button">
+          ${costAlloy}⚙️ ${costCoal}🪨
+        </button>
+      `;
+      row.querySelector("button").addEventListener("click", () => {
+        haptic("medium");
+        ensureAudio();
+        if (state.alloy < costAlloy || state.coal < costCoal) return;
+        state.alloy -= costAlloy;
+        state.coal -= costCoal;
+        b.lvl += 1;
+        playTone(520, 0.14, "triangle", 0.08);
+        showToast(`${b.name} улучшен до ур.${b.lvl}`);
+        saveState();
+        renderAll();
+      });
+      container.appendChild(row);
+    });
+  }
+
+  function renderDefensePanel() {
+    const container = document.getElementById("panel-def");
+    container.innerHTML = "";
+    Object.entries(state.defenses).forEach(([key, d]) => {
+      const costAlloy = Math.round(d.baseCostAlloy * Math.pow(1.5, d.lvl - 1));
+      const costUranium = Math.round(d.baseCostUranium * Math.pow(1.45, d.lvl - 1));
+      const canAfford = state.alloy >= costAlloy && state.uranium >= costUranium;
+
+      const row = document.createElement("div");
+      row.className = "item-card";
+      row.innerHTML = `
+        <div class="item-meta">
+          <strong>${d.name} <span style="color:var(--accent)">Ур.${d.lvl}</span></strong>
+          <small>${d.desc}</small>
+        </div>
+        <button class="btn-upgrade" ${canAfford ? "" : "disabled"} type="button">
+          ${costAlloy}⚙️ ${costUranium}🟢
+        </button>
+      `;
+      row.querySelector("button").addEventListener("click", () => {
+        haptic("medium");
+        ensureAudio();
+        if (state.alloy < costAlloy || state.uranium < costUranium) return;
+        state.alloy -= costAlloy;
+        state.uranium -= costUranium;
+        d.lvl += 1;
+        if (key === "shieldGen") {
+          state.maxShield += 25;
+          state.shield = Math.min(state.maxShield, state.shield + 25);
+        }
+        playTone(640, 0.14, "sawtooth", 0.06);
+        showToast(`${d.name} улучшен до ур.${d.lvl}`);
+        saveState();
+        renderAll();
+      });
+      container.appendChild(row);
+    });
+  }
+
+  // ================= BATTLE CANVAS & WAVES =================
+  const canvas = document.getElementById("battle-canvas");
+  const ctx = canvas.getContext("2d");
+  let enemies = [];
+  let waveActive = false;
+  let overdriveUntil = 0;
+  let empCooldownUntil = 0;
+  let repairCooldownUntil = 0;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+
+  function spawnWave() {
+    if (waveActive) return showToast("Волна уже идёт!");
+    waveActive = true;
+    const count = 4 + state.wave * 2;
+    const w = canvas.clientWidth || 360;
+    const h = canvas.clientHeight || 240;
+    enemies = [];
+    for (let i = 0; i < count; i++) {
+      const hp = 28 + state.wave * 12;
+      enemies.push({
+        x: w + 24 + i * 42,
+        y: 36 + ((i * 53) % Math.max(60, h - 72)),
+        r: 14,
+        hp,
+        maxHp: hp,
+        speed: 34 + Math.min(45, state.wave * 3)
+      });
+    }
+    document.getElementById("wave-status").textContent = `ВОЛНА #${state.wave} • АТАКА`;
+    showToast(`Волна #${state.wave} приближается!`);
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    haptic("light");
+    ensureAudio();
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const tapDmg = Date.now() < overdriveUntil ? 36 : 18;
+
+    let hitAny = false;
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const en = enemies[i];
+      const dist = Math.hypot(en.x - px, en.y - py);
+      if (dist <= en.r + 22) {
+        en.hp -= tapDmg;
+        hitAny = true;
+        playTone(760, 0.06, "square", 0.05);
+        if (en.hp <= 0) {
+          enemies.splice(i, 1);
+          state.coal += 15;
+          state.alloy += 8;
+        }
+        break;
+      }
+    }
+    if (!hitAny) {
+      playTone(260, 0.05, "sine", 0.03);
+    }
+  });
+
+  function updateBattle(dt) {
+    const w = canvas.clientWidth || 360;
+    const h = canvas.clientHeight || 240;
+    const citadelX = 56;
+    const citadelY = h / 2;
+
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.05)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 36) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 36) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(citadelX, citadelY, 34, -Math.PI / 2, Math.PI / 2);
+    ctx.strokeStyle = state.shield > 0 ? "#00e5ff" : "#ef233c";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = "#1e293b";
+    ctx.beginPath();
+    ctx.arc(citadelX - 10, citadelY, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    const turretDps = state.defenses.turret.dps * Math.pow(1.25, state.defenses.turret.lvl - 1) * (Date.now() < overdriveUntil ? 1.8 : 1);
+    if (enemies.length > 0) {
+      const target = enemies[0];
+      target.hp -= turretDps * dt;
+
+      ctx.strokeStyle = Date.now() < overdriveUntil ? "#ff4d6d" : "#00e5ff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(citadelX + 10, citadelY);
+      ctx.lineTo(target.x, target.y);
+      ctx.stroke();
+    }
+
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const en = enemies[i];
+      if (en.hp <= 0) {
+        enemies.splice(i, 1);
+        state.coal += 12;
+        state.alloy += 6;
+        continue;
+      }
+      en.x -= en.speed * dt;
+      if (en.x <= citadelX + 26) {
+        state.shield = Math.max(0, state.shield - 14 * dt);
+        if (state.shield <= 0) {
+          state.shield = Math.max(15, Math.round(state.maxShield * 0.25));
+          enemies = [];
+          waveActive = false;
+          showToast("Купол перегружен! Аварийная стабилизация.");
+          break;
+        }
+      }
+
+      ctx.fillStyle = "#ef233c";
+      ctx.beginPath();
+      ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      const hpRatio = Math.max(0, en.hp / en.maxHp);
+      ctx.fillStyle = "#0b0e14";
+      ctx.fillRect(en.x - 14, en.y - en.r - 9, 28, 4);
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(en.x - 14, en.y - en.r - 9, 28 * hpRatio, 4);
+    }
+
+    if (waveActive && enemies.length === 0) {
+      waveActive = false;
+      state.wave += 1;
+      state.crystals += 2;
+      document.getElementById("wave-status").textContent = `ВОЛНА #${state.wave} • ГОТОВНОСТЬ`;
+      showToast("Волна отбита! +2 💠");
+      saveState();
+    }
+  }
+
+  // ================= BUTTON HANDLERS =================
+  document.getElementById("call-wave-btn").addEventListener("click", () => {
+    haptic("medium");
+    ensureAudio();
+    spawnWave();
+  });
+
+  document.getElementById("skill-emp").addEventListener("click", () => {
+    haptic("heavy");
+    ensureAudio();
+    if (Date.now() < empCooldownUntil) return showToast("ЭМИ перезаряжается...");
+    empCooldownUntil = Date.now() + 12000;
+    enemies.forEach((en) => { en.hp -= 45; });
+    playTone(180, 0.25, "sawtooth", 0.09);
+    showToast("ЭМИ-Удар нанёс 45 урона всем целям!");
+  });
+
+  document.getElementById("skill-repair").addEventListener("click", () => {
+    haptic("medium");
+    ensureAudio();
+    if (Date.now() < repairCooldownUntil) return showToast("Ремонт на перезарядке...");
+    repairCooldownUntil = Date.now() + 10000;
+    state.shield = Math.min(state.maxShield, state.shield + 35);
+    playTone(480, 0.18, "sine", 0.07);
+    showToast("Купол восстановлен на +35");
+    renderAll();
+  });
+
+  document.getElementById("skill-overdrive").addEventListener("click", () => {
+    haptic("heavy");
+    ensureAudio();
+    overdriveUntil = Date.now() + 8000;
+    playTone(880, 0.2, "triangle", 0.08);
+    showToast("Овердрайв активен 8 секунд!");
+  });
+
+  document.getElementById("reboot-btn").addEventListener("click", () => {
+    haptic("medium");
+    ensureAudio();
+    state.rebootUntil = Date.now() + 120000;
+    playTone(600, 0.16, "triangle", 0.08);
+    showToast("Сервер перезагружен: добыча ×2 на 120с!");
+    renderAll();
+  });
+
+  document.getElementById("synth-crystal-btn").addEventListener("click", () => {
+    haptic("medium");
+    ensureAudio();
+    if (state.uranium >= 200 && state.coal >= 200) {
+      state.uranium -= 200;
+      state.coal -= 200;
+      state.crystals += 1;
+      playTone(920, 0.14, "sine", 0.07);
+      showToast("Синтезирован +1 Хроно-кристалл 💠");
+      saveState();
+      renderAll();
+    } else {
+      showToast("Нужно 200 Урана и 200 Угля");
+    }
+  });
+
+  document.getElementById("music-toggle-btn").addEventListener("click", () => {
+    haptic("light");
+    ensureAudio();
+    musicEnabled = !musicEnabled;
+    document.getElementById("music-label").textContent = musicEnabled ? "Музыка: ВКЛ" : "Музыка: ВЫКЛ";
+    document.getElementById("music-toggle-btn").classList.toggle("active-audio", musicEnabled);
+    showToast(musicEnabled ? "Синт-музыка включена" : "Звук выключен");
+  });
+
+  document.getElementById("claim-tg-bonus-btn").addEventListener("click", () => {
+    haptic("medium");
+    if (state.tgBonusClaimed) return;
+    state.tgBonusClaimed = true;
+    state.crystals += 15;
+    playTone(840, 0.2, "triangle", 0.08);
+    showToast("Получено +15 💠 за подписку на @Dooms0238!");
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("reset-save-btn").addEventListener("click", () => {
+    haptic("heavy");
+    clearStorageKey(SAVE_KEY);
+    state = cloneDefaultState();
+    enemies = [];
+    waveActive = false;
+    showToast("Прогресс сброшен");
+    renderAll();
+  });
+
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      haptic("light");
+      const tab = btn.dataset.tab;
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + tab));
+    });
+  });
+
+  // ================= SPLASH SEQUENCE (NEVER BLOCKS ENTRY) =================
+  const splashEl = document.getElementById("splash-screen");
+  const loadBar = document.getElementById("load-bar");
+  const loadLabel = document.getElementById("load-label");
+  const enterBtn = document.getElementById("enter-game-btn");
+  const skipBtn = document.getElementById("skip-splash-btn");
+  const tipEl = document.getElementById("splash-tip");
+
+  tipEl.textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
+
+  let pct = 15;
+  loadBar.style.width = pct + "%";
+
+  const loadInterval = setInterval(() => {
+    pct = Math.min(100, pct + 22);
+    loadBar.style.width = pct + "%";
+    loadLabel.textContent = pct < 100
+      ? `REQUESTING_CHRONO_DATA... ${pct}%`
+      : "SYSTEMS_READY // 100%";
+
+    if (pct >= 100) {
+      clearInterval(loadInterval);
+      enterBtn.textContent = "ВОЙТИ В ЦИТАДЕЛЬ";
+    }
+  }, 140);
+
+  function enterCitadel() {
+    clearInterval(loadInterval);
+    haptic("medium");
+    ensureAudio();
+    startMusicLoop();
+    playTone(440, 0.15, "triangle", 0.07);
+    splashEl.classList.add("hidden");
+    resizeCanvas();
+  }
+
+  enterBtn.addEventListener("click", enterCitadel);
+  skipBtn.addEventListener("click", enterCitadel);
+
+  // ================= MAIN LOOP =================
+  let lastTime = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.1, (now - lastTime) / 1000);
+    lastTime = now;
+
+    const rates = getHourlyRates();
+    const caps = getStorageCap();
+    state.uranium = Math.min(caps.uranium, state.uranium + (rates.uranium / 3600) * dt);
+    state.coal = Math.min(caps.coal, state.coal + (rates.coal / 3600) * dt);
+    state.alloy = Math.min(caps.alloy, state.alloy + (rates.alloy / 3600) * dt);
+
+    updateBattle(dt);
+    requestAnimationFrame(tick);
+  }
+
+  setInterval(() => {
+    renderAll();
+    saveState();
+  }, 1000);
+
+  resizeCanvas();
+  renderAll();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
