@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ЗОЛА: Убежище 13 — v0.9.3</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #0d1514;
+      --bg-card: #13201e;
+      --bg-card-2: #182926;
+      --border-soft: rgba(232, 193, 74, 0.22);
+      --amber: #e8c14a;
+      --amber-deep: #c79a26;
+      --teal: #2dd4bf;
+      --danger: #f87171;
+      --text-main: #f3f7f6;
+      --text-muted: #98b0ab;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(232, 193, 74, 0.08), transparent 40%),
+        radial-gradient(circle at 90% 10%, rgba(45, 212, 191, 0.07), transparent 35%),
+        linear-gradient(180deg, #0b1211 0%, #0d1514 55%, #09100f 100%);
+    }
+
+    .card {
+      background: linear-gradient(160deg, rgba(22, 36, 33, 0.96), rgba(16, 27, 25, 0.98));
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-ny {
+      background: linear-gradient(155deg, rgba(21, 43, 35, 0.96), rgba(28, 34, 20, 0.96));
+      border: 1px solid rgba(232, 193, 74, 0.45);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.4), inset 0 0 24px rgba(232, 193, 74, 0.06);
+    }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #f2d06b 0%, #d4a62f 100%);
+      color: #101917;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 240, 180, 0.5);
+      box-shadow: 0 4px 14px rgba(232, 193, 74, 0.28);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-amber:active {
+      transform: scale(0.97);
+    }
+
+    .btn-amber:disabled {
+      opacity: 0.45;
+      box-shadow: none;
+    }
+
+    .btn-outline {
+      background: rgba(232, 193, 74, 0.08);
+      color: var(--amber);
+      border: 1px solid rgba(232, 193, 74, 0.45);
+      border-radius: 12px;
+      font-weight: 600;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-outline:active {
+      transform: scale(0.97);
+      background: rgba(232, 193, 74, 0.16);
+    }
+
+    .btn-outline:disabled {
+      opacity: 0.4;
+    }
+
+    .progress-track {
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .progress-fill-amber {
+      background: linear-gradient(90deg, #c79a26, #f3d473);
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill-teal {
+      background: linear-gradient(90deg, #0d9488, #2dd4bf);
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: rgba(11, 18, 17, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(232, 193, 74, 0.25);
+      z-index: 40;
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 2px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      position: relative;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: rgba(232, 193, 74, 0.14);
+      color: var(--amber);
+    }
+
+    .nav-dot {
+      position: absolute;
+      top: 4px;
+      right: 18%;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.9);
+    }
+
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .snow-container.visible {
+      opacity: 1;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      color: rgba(248, 250, 252, 0.65);
+      font-size: 12px;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10px) translateX(0);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(105vh) translateX(18px);
+        opacity: 0.1;
+      }
+    }
+
+    .toast-msg {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 460px;
+      background: rgba(16, 27, 25, 0.98);
+      border: 1px solid rgba(232, 193, 74, 0.65);
+      color: #fef9e7;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      z-index: 120;
+      animation: slideDown 0.22s ease;
+    }
+
+    @keyframes slideDown {
+      from { transform: translate(-50%, -14px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 8, 0.78);
+      backdrop-filter: blur(5px);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 8, 0.72);
+      z-index: 80;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .drawer-panel {
+      width: 82%;
+      max-width: 310px;
+      height: 100%;
+      background: #101b19;
+      border-left: 1px solid var(--border-soft);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- Слой снежинок (включается на вкладке «Новый год») -->
+  <div id="snowLayer" class="snow-container"></div>
+
+  <!-- Всплывающее уведомление -->
+  <div id="toast" class="toast-msg hidden"></div>
+
+  <!-- Основной контейнер мобильного приложения -->
+  <div class="mx-auto w-full max-w-[520px] min-h-screen pb-24 px-3 pt-3 relative z-10">
+
+    <!-- Шапка: название, уровень, опыт, искры, пыль и меню -->
+    <header class="card p-3 mb-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-lg shrink-0">
+            ☢️
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm font-extrabold tracking-wide text-amber-300 truncate">ЗОЛА: Убежище 13</h1>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold">v0.9.3</span>
+            </div>
+            <div class="text-[11px] text-[#98b0ab] truncate">
+              <span id="headerName">Смотритель</span> · Ур. <strong id="headerLvl" class="text-white">1</strong>
+              <span id="boostBadge" class="hidden ml-1 px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">×2 <span id="boostTimer">00:00</span></span>
+            </div>
+          </div>
+        </div>
+        <button id="menuBtn" class="relative w-10 h-10 rounded-xl bg-white/5 border border-amber-400/25 flex items-center justify-center text-lg text-amber-300 active:scale-95">
+          ☰
+          <span id="menuBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">1</span>
+        </button>
+      </div>
+
+      <!-- Полоса опыта -->
+      <div class="mb-2.5">
+        <div class="flex justify-between text-[10px] text-[#98b0ab] mb-1">
+          <span>Опыт убежища</span>
+          <span id="xpText">0 / 100 XP</span>
+        </div>
+        <div class="progress-track h-1.5">
+          <div id="xpBar" class="progress-fill-teal" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Редкие валюты: Искры и Пыль -->
+      <div class="grid grid-cols-2 gap-2">
+        <div class="rounded-xl bg-black/30 border border-amber-400/25 px-2.5 py-1.5 flex items-center justify-between">
+          <span class="text-[11px] text-[#98b0ab]">Искры ✦</span>
+          <strong id="sparksVal" class="text-sm text-amber-300">10</strong>
+        </div>
+        <div class="rounded-xl bg-black/30 border border-teal-400/25 px-2.5 py-1.5 flex items-center justify-between">
+          <span class="text-[11px] text-[#98b0ab]">Пыль 🌫️</span>
+          <strong id="dustVal" class="text-sm text-teal-300">0</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- Полоса базовых ресурсов -->
+    <section class="grid grid-cols-4 gap-1.5 mb-3">
+      <div class="card p-2 text-center">
+        <div class="text-[10px] text-[#98b0ab]">⚡ Энерг.</div>
+        <div id="resPower" class="text-sm font-bold text-white leading-tight mt-0.5">0</div>
+        <div id="ratePower" class="text-[9px] text-emerald-400">+0/с</div>
+      </div>
+      <div class="card p-2 text-center">
+        <div class="text-[10px] text-[#98b0ab]">💧 Вода</div>
+        <div id="resWater" class="text-sm font-bold text-white leading-tight mt-0.5">0</div>
+        <div id="rateWater" class="text-[9px] text-emerald-400">+0/с</div>
+      </div>
+      <div class="card p-2 text-center">
+        <div class="text-[10px] text-[#98b0ab]">🌾 Еда</div>
+        <div id="resFood" class="text-sm font-bold text-white leading-tight mt-0.5">0</div>
+        <div id="rateFood" class="text-[9px] text-emerald-400">+0/с</div>
+      </div>
+      <div class="card p-2 text-center">
+        <div class="text-[10px] text-[#98b0ab]">🔩 Металл</div>
+        <div id="resScrap" class="text-sm font-bold text-white leading-tight mt-0.5">0</div>
+        <div id="rateScrap" class="text-[9px] text-emerald-400">+0/с</div>
+      </div>
+    </section>
+
+    <!-- Основное содержимое вкладок -->
+    <main id="tabContent" class="space-y-3"></main>
+  </div>
+
+  <!-- Нижняя панель навигации -->
+  <nav class="nav-bar flex items-center gap-0.5">
+    <button class="nav-btn active" data-tab="bunker">
+      <span class="text-base">🏚️</span>
+      <span>Бункер</span>
+    </button>
+    <button class="nav-btn" data-tab="map">
+      <span class="text-base">🗺️</span>
+      <span>Карта</span>
+    </button>
+    <button class="nav-btn" data-tab="expeditions">
+      <span class="text-base">🧭</span>
+      <span>Вылазки</span>
+      <span id="dotExp" class="nav-dot hidden"></span>
+    </button>
+    <button class="nav-btn" data-tab="newyear">
+      <span class="text-base">🎄</span>
+      <span>Новый год</span>
+      <span id="dotNY" class="nav-dot"></span>
+    </button>
+    <button class="nav-btn" data-tab="ref">
+      <span class="text-base">🤝</span>
+      <span>Реф</span>
+    </button>
+    <button class="nav-btn" data-tab="stars">
+      <span class="text-base">⭐</span>
+      <span>Звёзды</span>
+    </button>
+  </nav>
+
+  <!-- Боковое меню -->
+  <div id="drawer" class="drawer-backdrop hidden">
+    <div class="drawer-panel">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <div class="text-sm font-bold text-amber-300">Меню убежища</div>
+          <div class="text-[11px] text-[#98b0ab]">ID: <span id="drawerUid">-</span></div>
+        </div>
+        <button id="closeDrawerBtn" class="w-8 h-8 rounded-lg bg-white/5 text-white text-sm">✕</button>
+      </div>
+
+      <button id="openPatchBtn" class="w-full card p-3 text-left flex items-center justify-between active:scale-98">
+        <div>
+          <div class="text-xs font-bold text-white">📜 История обновлений</div>
+          <div class="text-[10px] text-[#98b0ab]">Архив патчей и изменений</div>
+        </div>
+        <span id="patchUnreadCount" class="hidden px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">1</span>
+      </button>
+
+      <button id="openEventBtn" class="w-full card p-3 text-left active:scale-98">
+        <div class="text-xs font-bold text-white">📡 Сигнал бедствия</div>
+        <div class="text-[10px] text-[#98b0ab]">Проверить случайное событие</div>
+      </button>
+
+      <button id="saveNowBtn" class="w-full card p-3 text-left active:scale-98">
+        <div class="text-xs font-bold text-white">💾 Сохранить прогресс</div>
+        <div class="text-[10px] text-[#98b0ab]">LocalStorage + Telegram Cloud</div>
+      </button>
+
+      <button id="resetGameBtn" class="w-full card p-3 text-left border-red-500/30 active:scale-98 mt-auto">
+        <div class="text-xs font-bold text-red-400">🗑️ Сбросить сохранение</div>
+        <div class="text-[10px] text-[#98b0ab]">Начать игру заново</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Универсальное модальное окно -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div id="modalBox" class="card w-full max-w-[440px] max-h-[85vh] overflow-y-auto p-4 relative"></div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * ЗОЛА: Убежище 13 — v0.9.3
+     * Полный автономный клиент Telegram Mini App (однофайловое приложение)
+     *************************************************************************/
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try { tg.setHeaderColor('#0d1514'); } catch (_) {}
+      try { tg.setBackgroundColor('#0d1514'); } catch (_) {}
+    }
+
+    // Неизменяемый адрес воркера и цены Stars
+    const STARS_API_URL = 'https://floral-heart-a278.ivananovskij84.workers.dev';
+    const SAVE_KEY = 'zola_bunker13_save_v093';
+    const AFK_DURATION_SEC = 3 * 60 * 60; // Строго 3:00:00 (10 800 секунд)
+
+    // История обновлений (при первом входе открывается даже для создателя)
+    const PATCH_NOTES = [
+      {
+        id: 'patch_13_3_ny_balance',
+        ver: 'v0.9.3',
+        date: 'Декабрь 2026',
+        title: 'Новогодний ивент, Пыль, реферальное дерево и фикс АФК-таймера',
+        changes: [
+          'Исправлен таймер АФК-фарма: теперь это строгий обратный отсчёт от 3:00:00 (10 800 сек) с прогресс-баром и безопасным сбросом.',
+          'Вылазки расширены до 6 маршрутов с повышенным шансом невозврата (20%–65%), логами провала/успеха и ускорением за 1 ✦.',
+          'Исправлена система «История обновлений»: окно нового патча автоматически появляется при первом входе даже у создателя.',
+          'Добавлен ресурс «Пыль» (🌫️) и цех переработки в Бункере (Пыль → Искры и Металл).',
+          'Открыт праздничный раздел «Новый год» (🎄) с лёгким снегом, ежедневным подарком, заданиями и бустом ×2.',
+          'Переработана реферальная система: индивидуальная ссылка без GitHub, дерево связей, отображение ников и уровней.'
+        ]
+      },
+      {
+        id: 'patch_13_2_stars',
+        ver: 'v0.9.2',
+        date: 'Ноябрь 2026',
+        title: 'Интеграция Telegram Stars',
+        changes: [
+          'Добавлены наборы pack_sparks_25, pack_convoy_50 и pack_overdrive_75.',
+          'Синхронизация оплаты с Cloudflare Worker.'
+        ]
+      }
+    ];
+
+    // 4 этажа бункера
+    const FLOOR_DEFS = [
+      { id: 'reactor', name: 'Реактор', icon: '⚡', res: 'power', baseRate: 2.0, baseCost: 35, desc: 'Питает все системы убежища' },
+      { id: 'condenser', name: 'Конденсатор', icon: '💧', res: 'water', baseRate: 1.5, baseCost: 30, desc: 'Очистка и сбор воды' },
+      { id: 'hydroponics', name: 'Гидропоника', icon: '🌾', res: 'food', baseRate: 1.2, baseCost: 30, desc: 'Выращивание культур и пайков' },
+      { id: 'workshop', name: 'Мастерская', icon: '🔩', res: 'scrap', baseRate: 1.0, baseCost: 40, desc: 'Переработка лома и ремонт' }
+    ];
+
+    // 4 сектора на карте
+    const SECTORS = [
+      { id: 'sec_01', name: 'Сектор 01 · Поверхность', bonus: '+10% к Энергии', icon: '🏭', costScrap: 0, costPower: 0, mult: { power: 0.1 } },
+      { id: 'sec_02', name: 'Сектор 02 · Коллекторы', bonus: '+15% к Воде и Еде', icon: '🚰', costScrap: 120, costPower: 80, mult: { water: 0.15, food: 0.15 } },
+      { id: 'sec_03', name: 'Сектор 03 · Промзона', bonus: '+20% к Металлу', icon: '🏗️', costScrap: 260, costPower: 180, mult: { scrap: 0.2 } },
+      { id: 'sec_04', name: 'Сектор 04 · Цитадель', bonus: '+15% ко всем ресурсам', icon: '🗼', costScrap: 450, costPower: 320, mult: { power: 0.15, water: 0.15, food: 0.15, scrap: 0.15 } }
+    ];
+
+    // 6 маршрутов вылазок с повышенным риском невозврата (20%–65%)
+    const EXPEDITIONS = [
+      {
+        id: 'exp_ruins',
+        name: 'Руины склада',
+        icon: '🏚️',
+        durationSec: 45,
+        risk: 20,
+        costFood: 15,
+        costWater: 15,
+        reward: { scrap: 45, dust: 8, sparkChance: 0.18, sparks: 1, xp: 18 },
+        desc: 'Ближняя разведка за металлом и пылью.'
+      },
+      {
+        id: 'exp_metro',
+        name: 'Ветка метро-3',
+        icon: '🚇',
+        durationSec: 75,
+        risk: 30,
+        costFood: 25,
+        costWater: 25,
+        reward: { scrap: 75, dust: 14, sparkChance: 0.28, sparks: 1, xp: 28 },
+        desc: 'Тёмные тоннели с брошенными ящиками.'
+      },
+      {
+        id: 'exp_winter_convoy',
+        name: 'Зимний конвой',
+        icon: '❄️',
+        durationSec: 90,
+        risk: 35,
+        costFood: 30,
+        costWater: 25,
+        reward: { scrap: 95, dust: 20, sparkChance: 0.35, sparks: 2, xp: 35 },
+        isWinter: true,
+        desc: 'Занесённая трасса. Идёт в зачёт новогоднего задания.'
+      },
+      {
+        id: 'exp_hospital',
+        name: 'Заброшенная больница',
+        icon: '🏥',
+        durationSec: 120,
+        risk: 45,
+        costFood: 40,
+        costWater: 40,
+        reward: { scrap: 120, dust: 26, sparkChance: 0.45, sparks: 2, xp: 45 },
+        desc: 'Много ценных деталей, но высокая угроза обвала.'
+      },
+      {
+        id: 'exp_comm_bunker',
+        name: 'Бункер связи',
+        icon: '📡',
+        durationSec: 150,
+        risk: 55,
+        costFood: 50,
+        costWater: 50,
+        reward: { scrap: 170, dust: 36, sparkChance: 0.58, sparks: 3, xp: 60 },
+        desc: 'Охраняемый периметр. Шанс потери группы высокий.'
+      },
+      {
+        id: 'exp_npp',
+        name: 'Заброшенная АЭС',
+        icon: '☢️',
+        durationSec: 210,
+        risk: 65,
+        costFood: 70,
+        costWater: 65,
+        reward: { scrap: 260, dust: 55, sparkChance: 0.72, sparks: 4, xp: 90 },
+        desc: 'Смертельная зона ради максимального улова.'
+      }
+    ];
+
+    // Случайные события
+    const RANDOM_EVENTS = [
+      {
+        title: 'Неизвестный стук в шлюз',
+        text: 'У входа в убежище стоит путник с рюкзаком деталей и просит воды.',
+        options: [
+          {
+            label: 'Дать 20 💧 (получить 🔩 и 🌫️)',
+            action: () => {
+              if (G.res.water < 20) return toast('Недостаточно воды (нужно 20 💧)');
+              G.res.water -= 20; G.res.scrap += 45; G.dust += 12;
+              toast('Путник поблагодарил и оставил +45 🔩 и +12 🌫️');
+            }
+          },
+          {
+            label: 'Прогнать (получить 15 XP)',
+            action: () => {
+              addXp(15);
+              toast('Шлюз остался заперт. Безопасность превыше всего (+15 XP).');
+            }
+          }
+        ]
+      },
+      {
+        title: 'Скачок напряжения в щитке',
+        text: 'Реактор гудит громче обычного. Можно направить импульс в цех пыли.',
+        options: [
+          {
+            label: 'Собрать пыль (+18 🌫️, −20 ⚡)',
+            action: () => {
+              if (G.res.power < 20) return toast('Нужно хотя бы 20 ⚡');
+              G.res.power -= 20; G.dust += 18;
+              toast('Фильтры поймали +18 🌫️ Пыли!');
+            }
+          },
+          {
+            label: 'Сбросить в аккумулятор (+35 ⚡)',
+            action: () => {
+              G.res.power += 35;
+              toast('Резерв пополнен на +35 ⚡');
+            }
+          }
+        ]
+      }
+    ];
+
+    // Новогодние задания
+    const NY_QUESTS = [
+      {
+        id: 'ny_tree',
+        title: 'Зажечь ёлку в бункере',
+        desc: 'Украсить главный зал и подать питание (стоит 30 ⚡).',
+        target: 1,
+        progress: () => (G.ny.treeLit ? 1 : 0),
+        rewardText: '+20 🌫️ и +2 ✦',
+        instantAction: true,
+        claim: () => {
+          if (G.res.power < 30 && !G.ny.treeLit) {
+            toast('Нужно 30 ⚡, чтобы зажечь гирлянды');
+            return false;
+          }
+          if (!G.ny.treeLit) G.res.power -= 30;
+          G.ny.treeLit = true;
+          G.dust += 20;
+          G.sparks += 2;
+          addXp(30);
+          return true;
+        }
+      },
+      {
+        id: 'ny_exp',
+        title: 'Отправить 2 зимние вылазки',
+        desc: 'Выполните 2 отправки на маршрут «Зимний конвой» или любые вылазки в сезон.',
+        target: 2,
+        progress: () => Math.min(2, G.ny.expeditionsSent || 0),
+        rewardText: '+35 🌫️ и +3 ✦',
+        claim: () => {
+          G.dust += 35;
+          G.sparks += 3;
+          addXp(45);
+          return true;
+        }
+      },
+      {
+        id: 'ny_dust',
+        title: 'Собрать 100 Пыли',
+        desc: 'Накопите или соберите за время ивента 100 🌫️ Пыли.',
+        target: 100,
+        progress: () => Math.min(100, Math.floor(G.ny.dustEarned || 0)),
+        rewardText: '+5 ✦ и +120 🔩',
+        claim: () => {
+          G.sparks += 5;
+          G.res.scrap += 120;
+          addXp(60);
+          return true;
+        }
+      },
+      {
+        id: 'ny_upgrade',
+        title: 'Улучшить 1 этаж бункера',
+        desc: 'Проведите любую модернизацию этажа.',
+        target: 1,
+        progress: () => Math.min(1, G.ny.upgradesDone || 0),
+        rewardText: '+25 🌫️ и +2 ✦',
+        claim: () => {
+          G.dust += 25;
+          G.sparks += 2;
+          addXp(35);
+          return true;
+        }
+      }
+    ];
+
+    // Цены Telegram Stars — СТРОГО БЕЗ ИЗМЕНЕНИЙ
+    const STAR_PACKS = [
+      {
+        id: 'pack_sparks_25',
+        title: 'Капсула искр (+25 ✦)',
+        desc: 'Пополняет запас редких искр ✦ на 25 единиц для ускорения вылазок и форсажа.',
+        stars: 25,
+        apply: () => { G.sparks += 25; }
+      },
+      {
+        id: 'pack_convoy_50',
+        title: 'Ревизия снабжения',
+        desc: 'Привозит на склад убежища +180 ⚡, +220 💧, +220 🌾 и +260 🔩.',
+        stars: 50,
+        apply: () => {
+          G.res.power += 180;
+          G.res.water += 220;
+          G.res.food += 220;
+          G.res.scrap += 260;
+        }
+      },
+      {
+        id: 'pack_overdrive_75',
+        title: 'Разгон реактора ×2 (30 мин) + 20 ✦',
+        desc: 'Включает ускорение ×2 на 30 минут и добавляет +20 ✦.',
+        stars: 75,
+        apply: () => {
+          G.boostEnd = Math.max(Date.now(), G.boostEnd) + 30 * 60000;
+          G.sparks += 20;
+        }
+      }
+    ];
+
+    // Начальное состояние игры
+    function createDefaultState() {
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      const uid = tgUser ? String(tgUser.id) : ('u_' + Math.random().toString(36).slice(2, 9));
+      const name = tgUser ? (tgUser.first_name || tgUser.username || 'Смотритель') : 'Смотритель';
+      return {
+        uid,
+        name,
+        level: 1,
+        xp: 0,
+        xpNext: 100,
+        sparks: 12,
+        dust: 15,
+        res: { power: 185, water: 280, food: 280, scrap: 340 },
+        floors: { reactor: 1, condenser: 1, hydroponics: 1, workshop: 1 },
+        unlockedSectors: ['sec_01'],
+        activeExpedition: null, // { id, startTs, endTs }
+        expLog: [],
+        // АФК-фарм: строгий обратный отсчёт от 3:00:00 (10 800 секунд)
+        afkEndTs: Date.now() + AFK_DURATION_SEC * 1000,
+        afkLastTickTs: Date.now(),
+        afkBank: { power: 0, water: 0, food: 0, scrap: 0, dust: 0 },
+        boostEnd: 0,
+        seenPatches: [],
+        ny: {
+          treeLit: false,
+          expeditionsSent: 0,
+          dustEarned: 15,
+          upgradesDone: 0,
+          claimed: [],
+          lastGiftDate: ''
+        },
+        ref: {
+          invitedBy: null, // { uid, name, level }
+          friends: []      // [{ uid, name, level, joinedAt }]
+        },
+        lastTick: Date.now()
+      };
+    }
+
+    let G = loadState();
+    let currentTab = 'bunker';
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          const merged = Object.assign(def, parsed);
+          merged.res = Object.assign(def.res, parsed.res || {});
+          merged.floors = Object.assign(def.floors, parsed.floors || {});
+          merged.afkBank = Object.assign(def.afkBank, parsed.afkBank || {});
+          merged.ny = Object.assign(def.ny, parsed.ny || {});
+          merged.ref = Object.assign(def.ref, parsed.ref || {});
+          if (!Array.isArray(merged.seenPatches)) merged.seenPatches = [];
+          if (!Array.isArray(merged.unlockedSectors)) merged.unlockedSectors = ['sec_01'];
+          if (!Array.isArray(merged.expLog)) merged.expLog = [];
+          if (!merged.afkEndTs || typeof merged.afkEndTs !== 'number') {
+            merged.afkEndTs = Date.now() + AFK_DURATION_SEC * 1000;
+          }
+          return merged;
+        }
+      } catch (_) {}
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try {
+        const jsonStr = JSON.stringify(G);
+        localStorage.setItem(SAVE_KEY, jsonStr);
+        if (tg && tg.CloudStorage && jsonStr.length < 4000) {
+          tg.CloudStorage.setItem(SAVE_KEY, jsonStr, () => {});
+        }
+      } catch (_) {}
+    }
+
+    // Проверка стартового реферального параметра из Telegram или URL
+    function checkIncomingRef() {
+      let param = '';
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+        param = String(tg.initDataUnsafe.start_param);
+      } else {
+        const sp = new URLSearchParams(window.location.search);
+        param = sp.get('ref') || sp.get('startapp') || '';
+      }
+      if (param && param.startsWith('ref_') && !G.ref.invitedBy) {
+        const refUid = param.replace('ref_', '');
+        if (refUid && refUid !== G.uid) {
+          G.ref.invitedBy = { uid: refUid, name: 'Командир ' + refUid.slice(-4).toUpperCase(), level: 4 };
+          G.sparks += 3;
+          G.dust += 15;
+          saveState();
+          toast('Вы перешли по приглашению! Бонус: +3 ✦ и +15 🌫️');
+        }
+      }
+    }
+
+    function getPersonalRefLink() {
+      // Строго без ссылок на GitHub
+      return `https://t.me/ZolaBunker13Bot?startapp=ref_${encodeURIComponent(G.uid)}`;
+    }
+
+    // Подсчёт множителя добычи (буст ×2 + сектора + рефералы +5% за друга)
+    function getResRates() {
+      const boostMult = Date.now() < G.boostEnd ? 2 : 1;
+      const refMult = 1 + (G.ref.friends.length * 0.05);
+      const secMult = { power: 0, water: 0, food: 0, scrap: 0 };
+      G.unlockedSectors.forEach(sid => {
+        const s = SECTORS.find(x => x.id === sid);
+        if (s && s.mult) {
+          Object.keys(s.mult).forEach(k => secMult[k] += s.mult[k]);
+        }
+      });
+
+      const rates = { power: 0, water: 0, food: 0, scrap: 0 };
+      FLOOR_DEFS.forEach(f => {
+        const lvl = G.floors[f.id] || 1;
+        rates[f.res] = f.baseRate * (1 + (lvl - 1) * 0.45) * (1 + secMult[f.res]) * refMult * boostMult;
+      });
+      return rates;
+    }
+
+    function addXp(amount) {
+      G.xp += amount;
+      while (G.xp >= G.xpNext) {
+        G.xp -= G.xpNext;
+        G.level += 1;
+        G.xpNext = Math.round(G.xpNext * 1.35);
+        G.sparks += 2;
+        G.dust += 10;
+        toast(`🎉 Новый уровень ${G.level}! Награда: +2 ✦ и +10 🌫️`);
+      }
+    }
+
+    function fmtNum(n) {
+      if (n >= 10000) return (n / 1000).toFixed(1) + 'k';
+      return Math.floor(n).toLocaleString('ru-RU');
+    }
+
+    function fmtTime(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = v => String(v).padStart(2, '0');
+      return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('Ссылка скопирована!');
+      } catch (_) {
+        toast('Не удалось скопировать');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Игровой тик (раз в секунду): ресурсы, буст, СТРОГИЙ обратный отсчёт АФК и вылазки
+    function gameTick() {
+      const now = Date.now();
+      const dt = Math.min(10, Math.max(0, (now - G.lastTick) / 1000));
+      G.lastTick = now;
+
+      const rates = getResRates();
+      G.res.power += rates.power * dt;
+      G.res.water += rates.water * dt;
+      G.res.food += rates.food * dt;
+      G.res.scrap += rates.scrap * dt;
+
+      // Накопление АФК-банка только пока обратный отсчёт > 0
+      const afkRemaining = Math.max(0, (G.afkEndTs - now) / 1000);
+      if (afkRemaining > 0) {
+        const afkDt = Math.min(dt, afkRemaining);
+        G.afkBank.power += rates.power * 0.35 * afkDt;
+        G.afkBank.water += rates.water * 0.35 * afkDt;
+        G.afkBank.food += rates.food * 0.35 * afkDt;
+        G.afkBank.scrap += rates.scrap * 0.35 * afkDt;
+        G.afkBank.dust += 0.015 * afkDt;
+      }
+
+      // Проверка завершения вылазки
+      if (G.activeExpedition && now >= G.activeExpedition.endTs) {
+        finishExpedition();
+      }
+
+      updateHeaderUI(rates);
+      updateLiveTimers();
+    }
+
+    function updateHeaderUI(rates) {
+      document.getElementById('headerName').textContent = G.name;
+      document.getElementById('headerLvl').textContent = G.level;
+      document.getElementById('xpText').textContent = `${Math.floor(G.xp)} / ${G.xpNext} XP`;
+      document.getElementById('xpBar').style.width = `${Math.min(100, (G.xp / G.xpNext) * 100)}%`;
+      document.getElementById('sparksVal').textContent = fmtNum(G.sparks);
+      document.getElementById('dustVal').textContent = fmtNum(G.dust);
+
+      document.getElementById('resPower').textContent = fmtNum(G.res.power);
+      document.getElementById('resWater').textContent = fmtNum(G.res.water);
+      document.getElementById('resFood').textContent = fmtNum(G.res.food);
+      document.getElementById('resScrap').textContent = fmtNum(G.res.scrap);
+
+      document.getElementById('ratePower').textContent = `+${rates.power.toFixed(1)}/с`;
+      document.getElementById('rateWater').textContent = `+${rates.water.toFixed(1)}/с`;
+      document.getElementById('rateFood').textContent = `+${rates.food.toFixed(1)}/с`;
+      document.getElementById('rateScrap').textContent = `+${rates.scrap.toFixed(1)}/с`;
+
+      const boostBadge = document.getElementById('boostBadge');
+      if (Date.now() < G.boostEnd) {
+        boostBadge.classList.remove('hidden');
+        document.getElementById('boostTimer').textContent = fmtTime((G.boostEnd - Date.now()) / 1000);
+      } else {
+        boostBadge.classList.add('hidden');
+      }
+
+      // Индикатор непрочитанных патчей в меню
+      const unreadPatches = PATCH_NOTES.filter(p => !G.seenPatches.includes(p.id)).length;
+      const menuBadge = document.getElementById('menuBadge');
+      const patchUnreadCount = document.getElementById('patchUnreadCount');
+      if (unreadPatches > 0) {
+        menuBadge.classList.remove('hidden');
+        menuBadge.textContent = unreadPatches;
+        patchUnreadCount.classList.remove('hidden');
+        patchUnreadCount.textContent = unreadPatches;
+      } else {
+        menuBadge.classList.add('hidden');
+        patchUnreadCount.classList.add('hidden');
+      }
+
+      // Индикатор вылазки
+      document.getElementById('dotExp').classList.toggle('hidden', !G.activeExpedition);
+
+      // Индикатор новогоднего подарка
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('dotNY').classList.toggle('hidden', G.ny.lastGiftDate === today);
+    }
+
+    function updateLiveTimers() {
+      const afkTimeEl = document.getElementById('afkTimeLeft');
+      const afkBarEl = document.getElementById('afkProgressBar');
+      const afkLootEl = document.getElementById('afkLootText');
+      if (afkTimeEl) {
+        const rem = Math.max(0, (G.afkEndTs - Date.now()) / 1000);
+        const pct = ((AFK_DURATION_SEC - rem) / AFK_DURATION_SEC) * 100;
+        afkTimeEl.textContent = rem > 0 ? `Осталось: ${fmtTime(rem)}` : 'Готово! 0:00:00';
+        if (afkBarEl) afkBarEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+        if (afkLootEl) {
+          afkLootEl.textContent = `⚡+${fmtNum(G.afkBank.power)} · 💧+${fmtNum(G.afkBank.water)} · 🌾+${fmtNum(G.afkBank.food)} · 🔩+${fmtNum(G.afkBank.scrap)} · 🌫️+${G.afkBank.dust.toFixed(1)}`;
+        }
+      }
+
+      const expTimeEl = document.getElementById('expTimeLeft');
+      const expBarEl = document.getElementById('expProgressBar');
+      if (expTimeEl && G.activeExpedition) {
+        const exp = EXPEDITIONS.find(e => e.id === G.activeExpedition.id);
+        const rem = Math.max(0, (G.activeExpedition.endTs - Date.now()) / 1000);
+        const total = exp ? exp.durationSec : 60;
+        const pct = ((total - rem) / total) * 100;
+        expTimeEl.textContent = fmtTime(rem);
+        if (expBarEl) expBarEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      }
+    }
+
+    // Рендер активной вкладки
+    function renderTab() {
+      const container = document.getElementById('tabContent');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === currentTab);
+      });
+
+      // Снежинки видны только на вкладке «Новый год»
+      document.getElementById('snowLayer').classList.toggle('visible', currentTab === 'newyear');
+
+      if (currentTab === 'bunker') renderBunker(container);
+      else if (currentTab === 'map') renderMap(container);
+      else if (currentTab === 'expeditions') renderExpeditions(container);
+      else if (currentTab === 'newyear') renderNewYear(container);
+      else if (currentTab === 'ref') renderRef(container);
+      else if (currentTab === 'stars') renderStars(container);
+    }
+
+    // Вкладка 1: БУНКЕР (АФК-фарм 3:00:00, переработка пыли, 4 этажа)
+    function renderBunker(el) {
+      const rem = Math.max(0, (G.afkEndTs - Date.now()) / 1000);
+      const pct = ((AFK_DURATION_SEC - rem) / AFK_DURATION_SEC) * 100;
+
+      el.innerHTML = `
+        <!-- АФК-фарм (строгий обратный отсчёт от 3:00:00) -->
+        <div class="card p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <div>
+              <div class="text-xs font-bold text-amber-300 uppercase tracking-wider">АФК-фарм (цикл 3:00:00)</div>
+              <div class="text-[11px] text-[#98b0ab]">Строгий обратный отсчёт до 0:00:00</div>
+            </div>
+            <div id="afkTimeLeft" class="text-xs font-mono font-bold text-white bg-black/40 border border-amber-400/30 px-2.5 py-1 rounded-lg">
+              ${rem > 0 ? 'Осталось: ' + fmtTime(rem) : 'Готово! 0:00:00'}
+            </div>
+          </div>
+          <div class="progress-track h-2 my-2">
+            <div id="afkProgressBar" class="progress-fill-amber" style="width:${Math.min(100, pct)}%"></div>
+          </div>
+          <div id="afkLootText" class="text-[11px] text-emerald-300 mb-2.5 text-center bg-black/25 rounded-lg py-1.5">
+            ⚡+${fmtNum(G.afkBank.power)} · 💧+${fmtNum(G.afkBank.water)} · 🌾+${fmtNum(G.afkBank.food)} · 🔩+${fmtNum(G.afkBank.scrap)} · 🌫️+${G.afkBank.dust.toFixed(1)}
+          </div>
+          <button onclick="claimAndRestartAfk()" class="btn-amber w-full py-2.5 text-xs">
+            Забрать и перезапустить (3:00:00)
+          </button>
+        </div>
+
+        <!-- Цех переработки Пыли -->
+        <div class="card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-xs font-bold text-teal-300 uppercase tracking-wider">Переработка Пыли 🌫️</div>
+            <span class="text-[11px] text-[#98b0ab]">В наличии: <strong class="text-teal-300">${fmtNum(G.dust)}</strong></span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="craftFromDust('spark')" class="btn-outline py-2 px-2 text-[11px] flex flex-col items-center">
+              <span>40 🌫️ → +1 ✦</span>
+              <span class="text-[9px] text-[#98b0ab]">Синтез искры</span>
+            </button>
+            <button onclick="craftFromDust('scrap')" class="btn-outline py-2 px-2 text-[11px] flex flex-col items-center">
+              <span>25 🌫️ → +90 🔩</span>
+              <span class="text-[9px] text-[#98b0ab]">Выплавка лома</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 этажа бункера -->
+        <div class="space-y-2">
+          ${FLOOR_DEFS.map(f => {
+            const lvl = G.floors[f.id] || 1;
+            const cost = Math.round(f.baseCost * Math.pow(1.45, lvl - 1));
+            const can = G.res.scrap >= cost;
+            return `
+              <div class="card p-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-black/35 border border-white/10 flex items-center justify-center text-xl shrink-0">
+                    ${f.icon}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-white truncate">${f.name} <span class="text-xs text-amber-300">Ур. ${lvl}</span></div>
+                    <div class="text-[11px] text-[#98b0ab] truncate">${f.desc}</div>
+                  </div>
+                </div>
+                <button onclick="upgradeFloor('${f.id}')" class="${can ? 'btn-amber' : 'btn-outline'} px-3 py-2 text-[11px] shrink-0">
+                  +${cost} 🔩
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function claimAndRestartAfk() {
+      const gainedDust = Math.floor(G.afkBank.dust);
+      G.res.power += G.afkBank.power;
+      G.res.water += G.afkBank.water;
+      G.res.food += G.afkBank.food;
+      G.res.scrap += G.afkBank.scrap;
+      G.dust += gainedDust;
+      G.ny.dustEarned = (G.ny.dustEarned || 0) + gainedDust;
+
+      const summary = `+${fmtNum(G.afkBank.power)} ⚡, +${fmtNum(G.afkBank.water)} 💧, +${fmtNum(G.afkBank.food)} 🌾, +${fmtNum(G.afkBank.scrap)} 🔩` + (gainedDust > 0 ? `, +${gainedDust} 🌫️` : '');
+      G.afkBank = { power: 0, water: 0, food: 0, scrap: 0, dust: 0 };
+      G.afkEndTs = Date.now() + AFK_DURATION_SEC * 1000;
+      addXp(10);
+      saveState();
+      toast(`Собрано: ${summary}. Таймер сброшен на 3:00:00!`);
+      renderTab();
+    }
+
+    function craftFromDust(type) {
+      if (type === 'spark') {
+        if (G.dust < 40) return toast('Нужно 40 🌫️ Пыли для синтеза 1 ✦');
+        G.dust -= 40;
+        G.sparks += 1;
+        toast('Успешный синтез! +1 ✦ Искра');
+      } else {
+        if (G.dust < 25) return toast('Нужно 25 🌫️ Пыли для выплавки металла');
+        G.dust -= 25;
+        G.res.scrap += 90;
+        toast('Успешная переработка! +90 🔩 Металла');
+      }
+      saveState();
+      renderTab();
+    }
+
+    function upgradeFloor(floorId) {
+      const f = FLOOR_DEFS.find(x => x.id === floorId);
+      if (!f) return;
+      const lvl = G.floors[floorId] || 1;
+      const cost = Math.round(f.baseCost * Math.pow(1.45, lvl - 1));
+      if (G.res.scrap < cost) return toast(`Недостаточно металла (нужно ${cost} 🔩)`);
+      G.res.scrap -= cost;
+      G.floors[floorId] = lvl + 1;
+      G.ny.upgradesDone = (G.ny.upgradesDone || 0) + 1;
+      addXp(20);
+      saveState();
+      toast(`${f.name} улучшен до ур. ${lvl + 1}! (+20 XP)`);
+      renderTab();
+    }
+
+    // Вкладка 2: КАРТА СЕКТОРОВ
+    function renderMap(el) {
+      el.innerHTML = `
+        <div class="text-xs font-bold text-[#98b0ab] uppercase tracking-wider px-1">Сектора вокруг убежища</div>
+        <div class="space-y-2.5">
+          ${SECTORS.map(s => {
+            const unlocked = G.unlockedSectors.includes(s.id);
+            return `
+              <div class="card p-3.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-black/35 border border-amber-400/25 flex items-center justify-center text-2xl">
+                      ${s.icon}
+                    </div>
+                    <div>
+                      <div class="text-sm font-bold text-white">${s.name}</div>
+                      <div class="text-xs text-teal-300 mt-0.5">${s.bonus}</div>
+                    </div>
+                  </div>
+                  ${unlocked
+                    ? `<span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold">Открыт</span>`
+                    : `<button onclick="unlockSector('${s.id}')" class="btn-amber px-3 py-1.5 text-[11px] shrink-0">Открыть</button>`
+                  }
+                </div>
+                ${!unlocked ? `<div class="mt-2 pt-2 border-t border-white/10 text-[11px] text-[#98b0ab]">Стоимость: ${s.costScrap} 🔩 и ${s.costPower} ⚡</div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function unlockSector(sid) {
+      const s = SECTORS.find(x => x.id === sid);
+      if (!s || G.unlockedSectors.includes(sid)) return;
+      if (G.res.scrap < s.costScrap || G.res.power < s.costPower) {
+        return toast(`Нужно ${s.costScrap} 🔩 и ${s.costPower} ⚡`);
+      }
+      G.res.scrap -= s.costScrap;
+      G.res.power -= s.costPower;
+      G.unlockedSectors.push(sid);
+      addXp(50);
+      saveState();
+      toast(`Открыт ${s.name}! Бонус активен.`);
+      renderTab();
+    }
+
+    // Вкладка 3: ВЫЛАЗКИ (6 маршрутов + высокий риск 20%–65%)
+    function renderExpeditions(el) {
+      let activeHtml = '';
+      if (G.activeExpedition) {
+        const exp = EXPEDITIONS.find(e => e.id === G.activeExpedition.id);
+        const rem = Math.max(0, (G.activeExpedition.endTs - Date.now()) / 1000);
+        const pct = exp ? ((exp.durationSec - rem) / exp.durationSec) * 100 : 0;
+        activeHtml = `
+          <div class="card p-3.5 border-amber-400/50">
+            <div class="flex items-center justify-between mb-1.5">
+              <div class="text-xs font-bold text-amber-300">Активная вылазка: ${exp ? exp.icon + ' ' + exp.name : ''}</div>
+              <div id="expTimeLeft" class="text-xs font-mono font-bold text-white">${fmtTime(rem)}</div>
+            </div>
+            <div class="progress-track h-2 mb-2.5">
+              <div id="expProgressBar" class="progress-fill-teal" style="width:${Math.min(100, pct)}%"></div>
+            </div>
+            <button onclick="speedUpExpedition()" class="btn-outline w-full py-2 text-xs">
+              Ускорить возврат за 1 ✦
+            </button>
+          </div>
+        `;
+      }
+
+      const logHtml = G.expLog.length > 0 ? `
+        <div class="card p-3">
+          <div class="text-[11px] font-bold text-[#98b0ab] uppercase tracking-wider mb-1.5">Последние отчёты</div>
+          <div class="space-y-1.5 max-h-36 overflow-y-auto">
+            ${G.expLog.slice(0, 6).map(item => `
+              <div class="text-[11px] rounded-lg px-2.5 py-1.5 ${item.ok ? 'bg-emerald-500/10 text-emerald-200 border border-emerald-400/20' : 'bg-red-500/10 text-red-200 border border-red-400/25'}">
+                ${item.text}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      el.innerHTML = `
+        ${activeHtml}
+        <div class="text-xs font-bold text-[#98b0ab] uppercase tracking-wider px-1">6 маршрутов разведки (повышенный риск)</div>
+        <div class="space-y-2.5">
+          ${EXPEDITIONS.map(e => `
+            <div class="card p-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-sm font-bold text-white flex items-center gap-1.5">
+                    <span>${e.icon}</span>
+                    <span>${e.name}</span>
+                    ${e.isWinter ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">Зимняя</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-[#98b0ab] mt-0.5">${e.desc}</div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${e.risk >= 50 ? 'bg-red-500/20 text-red-300 border border-red-400/30' : 'bg-amber-400/15 text-amber-300 border border-amber-400/30'}">
+                  Риск ${e.risk}%
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[10px] text-[#c7d6d3] mt-2">
+                <span>⏱ ${fmtTime(e.durationSec)}</span>
+                <span>·</span>
+                <span>Затраты: ${e.costFood} 🌾 / ${e.costWater} 💧</span>
+                <span>·</span>
+                <span class="text-teal-300">Добыча: +${e.reward.scrap} 🔩, +${e.reward.dust} 🌫️, шанс ✦</span>
+              </div>
+              <button onclick="startExpedition('${e.id}')" ${G.activeExpedition ? 'disabled' : ''} class="btn-amber w-full py-2 text-xs mt-2.5">
+                ${G.activeExpedition ? 'Группа уже в пути' : 'Отправить группу'}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+        ${logHtml}
+      `;
+    }
+
+    function startExpedition(id) {
+      if (G.activeExpedition) return toast('Сначала дождитесь возврата текущей группы!');
+      const e = EXPEDITIONS.find(x => x.id === id);
+      if (!e) return;
+      if (G.res.food < e.costFood || G.res.water < e.costWater) {
+        return toast(`Недостаточно пайков: нужно ${e.costFood} 🌾 и ${e.costWater} 💧`);
+      }
+      G.res.food -= e.costFood;
+      G.res.water -= e.costWater;
+      G.activeExpedition = {
+        id: e.id,
+        startTs: Date.now(),
+        endTs: Date.now() + e.durationSec * 1000
+      };
+      G.ny.expeditionsSent = (G.ny.expeditionsSent || 0) + 1;
+      saveState();
+      toast(`Группа вышла на маршрут «${e.name}». Риск невозврата: ${e.risk}%`);
+      renderTab();
+    }
+
+    function speedUpExpedition() {
+      if (!G.activeExpedition) return;
+      if (G.sparks < 1) return toast('Недостаточно искр (нужна 1 ✦)');
+      G.sparks -= 1;
+      finishExpedition();
+    }
+
+    function finishExpedition() {
+      if (!G.activeExpedition) return;
+      const e = EXPEDITIONS.find(x => x.id === G.activeExpedition.id);
+      G.activeExpedition = null;
+      if (!e) return saveState();
+
+      const roll = Math.random() * 100;
+      if (roll < e.risk) {
+        // Провал: группа не вернулась
+        const msg = `✖ Провал («${e.name}»): группа не вернулась, связь оборвалась. Потеряна часть припасов.`;
+        G.expLog.unshift({ ok: false, text: msg, ts: Date.now() });
+        toast(msg);
+      } else {
+        // Успех
+        const gotSpark = Math.random() < e.reward.sparkChance ? e.reward.sparks : 0;
+        G.res.scrap += e.reward.scrap;
+        G.dust += e.reward.dust;
+        G.ny.dustEarned = (G.ny.dustEarned || 0) + e.reward.dust;
+        if (gotSpark > 0) G.sparks += gotSpark;
+        addXp(e.reward.xp);
+        const msg = `✓ Успех («${e.name}»): +${e.reward.scrap} 🔩, +${e.reward.dust} 🌫️` + (gotSpark ? `, +${gotSpark} ✦` : '');
+        G.expLog.unshift({ ok: true, text: msg, ts: Date.now() });
+        toast(msg);
+      }
+      if (G.expLog.length > 15) G.expLog.length = 15;
+      saveState();
+      if (currentTab === 'expeditions') renderTab();
+    }
+
+    // Вкладка 4: НОВЫЙ ГОД
+    function renderNewYear(el) {
+      const today = new Date().toISOString().slice(0, 10);
+      const giftClaimed = G.ny.lastGiftDate === today;
+
+      el.innerHTML = `
+        <div class="card card-ny p-4 text-center">
+          <div class="text-3xl mb-1">${G.ny.treeLit ? '🎄✨' : '🌲'}</div>
+          <h2 class="text-base font-extrabold text-amber-300">Новогодний сектор</h2>
+          <p class="text-xs text-[#c7d6d3] mt-1">
+            Праздничный ивент в Убежище 13! Выполняйте задания, открывайте ежедневный подарок и включайте зимний буст.
+          </p>
+          <div class="grid grid-cols-2 gap-2 mt-3">
+            <button onclick="openDailyNyGift()" ${giftClaimed ? 'disabled' : ''} class="btn-amber py-2.5 text-xs">
+              ${giftClaimed ? 'Подарок получен' : '🎁 Открыть подарок'}
+            </button>
+            <button onclick="activateNyBoost()" class="btn-outline py-2.5 text-xs">
+              ⚡ Буст ×2 (5 ✦)
+            </button>
+          </div>
+        </div>
+
+        <div class="text-xs font-bold text-amber-300 uppercase tracking-wider px-1">Праздничные задания</div>
+        <div class="space-y-2.5">
+          ${NY_QUESTS.map(q => {
+            const prog = q.progress();
+            const isClaimed = G.ny.claimed.includes(q.id);
+            const canClaim = !isClaimed && (q.instantAction || prog >= q.target);
+            return `
+              <div class="card card-ny p-3.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold text-white">${q.title}</div>
+                    <div class="text-[11px] text-[#98b0ab] mt-0.5">${q.desc}</div>
+                    <div class="text-[11px] text-amber-300 font-semibold mt-1">Приз: ${q.rewardText}</div>
+                  </div>
+                  <div class="text-[11px] font-mono text-white bg-black/35 px-2 py-0.5 rounded-lg">
+                    ${prog}/${q.target}
+                  </div>
+                </div>
+                <div class="progress-track h-1.5 my-2">
+                  <div class="progress-fill-amber" style="width:${Math.min(100, (prog / q.target) * 100)}%"></div>
+                </div>
+                ${isClaimed
+                  ? `<div class="text-center text-[11px] text-emerald-300 font-semibold py-1">✓ Награда получена</div>`
+                  : `<button onclick="claimNyQuest('${q.id}')" ${canClaim ? '' : 'disabled'} class="${canClaim ? 'btn-amber' : 'btn-outline'} w-full py-2 text-xs">
+                      ${q.instantAction && !G.ny.treeLit ? 'Зажечь ёлку (30 ⚡) и забрать' : 'Забрать награду'}
+                    </button>`
+                }
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openDailyNyGift() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (G.ny.lastGiftDate === today) return toast('Вы уже открыли сегодняшний подарок!');
+      G.ny.lastGiftDate = today;
+      G.sparks += 3;
+      G.dust += 25;
+      G.ny.dustEarned = (G.ny.dustEarned || 0) + 25;
+      G.res.scrap += 100;
+      addXp(25);
+      saveState();
+      toast('🎁 С Новым годом! Вы получили: +3 ✦, +25 🌫️, +100 🔩 и +25 XP');
+      renderTab();
+    }
+
+    function activateNyBoost() {
+      if (G.sparks < 5) return toast('Нужно 5 ✦ для новогоднего буста ×2');
+      G.sparks -= 5;
+      G.boostEnd = Math.max(Date.now(), G.boostEnd) + 15 * 60000;
+      saveState();
+      toast('🎄 Новогодний буст ×2 активирован на 15 минут!');
+      renderTab();
+    }
+
+    function claimNyQuest(qid) {
+      const q = NY_QUESTS.find(x => x.id === qid);
+      if (!q || G.ny.claimed.includes(qid)) return;
+      if (!q.instantAction && q.progress() < q.target) return;
+      const ok = q.claim();
+      if (!ok) return;
+      G.ny.claimed.push(qid);
+      saveState();
+      toast(`Задание выполнено! Награда: ${q.rewardText}`);
+      renderTab();
+    }
+
+    // Вкладка 5: РЕФЕРАЛЬНАЯ СИСТЕМА (без GitHub!)
+    function renderRef(el) {
+      const link = getPersonalRefLink();
+      const bonusPct = G.ref.friends.length * 5;
+
+      el.innerHTML = `
+        <div class="card p-3.5">
+          <div class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-1">Твоя личная ссылка</div>
+          <div class="text-[11px] text-[#98b0ab] mb-2">
+            Индивидуальная ссылка генерируется под твой ID. За каждого друга: <strong class="text-emerald-300">+5% к добыче</strong> (сейчас: +${bonusPct}%).
+          </div>
+          <div class="bg-black/40 border border-amber-400/25 rounded-xl px-3 py-2 text-[11px] font-mono text-amber-200 break-all mb-2.5">
+            ${link}
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyText('${link}')" class="btn-amber py-2 text-xs">📋 Скопировать</button>
+            <button onclick="simulateReferral()" class="btn-outline py-2 text-xs">🧪 Имитировать переход</button>
+          </div>
+        </div>
+
+        <!-- Дерево связей -->
+        <div class="card p-3.5">
+          <div class="text-xs font-bold text-white uppercase tracking-wider mb-2">🌳 Дерево рефералов</div>
+
+          <!-- Кто пригласил -->
+          <div class="rounded-xl bg-black/30 border border-white/10 p-2.5 mb-2.5">
+            <div class="text-[10px] text-[#98b0ab] mb-1">Пригласивший вас смотритель</div>
+            ${G.ref.invitedBy
+              ? `<div class="flex items-center justify-between">
+                   <div class="text-xs font-bold text-amber-300">👤 ${G.ref.invitedBy.name}</div>
+                   <span class="text-[10px] px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 font-bold">LVL ${G.ref.invitedBy.level}</span>
+                 </div>`
+              : `<div class="text-[11px] text-[#98b0ab]">Вы пришли самостоятельно</div>`
+            }
+          </div>
+
+          <!-- Список приглашённых друзей -->
+          <div class="text-[10px] text-[#98b0ab] mb-1.5">Ваши союзники (${G.ref.friends.length})</div>
+          ${G.ref.friends.length === 0
+            ? `<div class="rounded-xl bg-black/20 border border-dashed border-white/15 p-4 text-center text-xs text-[#98b0ab]">
+                 Пока нет приглашённых друзей. Нажмите «Имитировать переход», чтобы проверить дерево связей.
+               </div>`
+            : `<div class="space-y-1.5">
+                 ${G.ref.friends.map(fr => `
+                   <div class="rounded-xl bg-black/30 border border-emerald-400/20 px-3 py-2 flex items-center justify-between">
+                     <div class="flex items-center gap-2 min-w-0">
+                       <span class="text-sm">🤝</span>
+                       <div class="min-w-0">
+                         <div class="text-xs font-bold text-white truncate">${fr.name}</div>
+                         <div class="text-[10px] text-[#98b0ab]">ID: ${fr.uid}</div>
+                       </div>
+                     </div>
+                     <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold shrink-0">
+                       LVL ${fr.level}
+                     </span>
+                   </div>
+                 `).join('')}
+               </div>`
+          }
+        </div>
+      `;
+    }
+
+    function simulateReferral() {
+      const nicks = ['Сталкер_07', 'Алиса_Бункер', 'Рейдер_13', 'Гром_Метро', 'Искра_Х'];
+      const name = nicks[Math.floor(Math.random() * nicks.length)] + '_' + Math.floor(Math.random() * 90 + 10);
+      const lvl = Math.floor(Math.random() * 5) + 1;
+      const uid = 'r_' + Math.random().toString(36).slice(2, 7);
+      G.ref.friends.unshift({ uid, name, level: lvl, joinedAt: Date.now() });
+      if (!G.ref.invitedBy) {
+        G.ref.invitedBy = { uid: 'lead_13', name: 'Шеф_Убежища', level: 8 };
+      }
+      G.sparks += 2;
+      G.dust += 10;
+      saveState();
+      toast(`Новый союзник ${name} (LVL ${lvl})! Бонус +2 ✦ и +10 🌫️`);
+      renderTab();
+    }
+
+    // Вкладка 6: ЗВЁЗДЫ (цены и worker БЕЗ ИЗМЕНЕНИЙ)
+    function renderStars(el) {
+      el.innerHTML = `
+        <div class="text-xs font-bold text-[#98b0ab] uppercase tracking-wider px-1">Покупка за Telegram Stars</div>
+        <div class="space-y-3">
+          ${STAR_PACKS.map(p => `
+            <div class="card p-4">
+              <div class="text-base font-extrabold text-white">${p.title}</div>
+              <div class="text-xs text-[#c7d6d3] mt-1 leading-relaxed">${p.desc}</div>
+              <div class="flex items-center justify-between mt-3">
+                <span class="px-3 py-1 rounded-full bg-black/45 border border-amber-400/35 text-xs font-bold text-amber-300">
+                  ${p.stars} ⭐
+                </span>
+                <button onclick="buyWithStars('${p.id}')" class="btn-outline px-4 py-2 text-xs">
+                  Купить ${p.stars} ⭐
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function buyWithStars(packId) {
+      const pack = STAR_PACKS.find(p => p.id === packId);
+      if (!pack) return;
+      try {
+        toast('Создание счёта...');
+        const res = await fetch(`${STARS_API_URL}/api/stars/create-invoice`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ packId: pack.id, userId: G.uid })
+        });
+        const data = await res.json();
+        if (!data.ok || !data.invoiceLink) {
+          return toast('Ошибка создания счёта: ' + (data.error || 'попробуйте позже'));
+        }
+        if (tg && typeof tg.openInvoice === 'function') {
+          tg.openInvoice(data.invoiceLink, async (status) => {
+            if (status === 'paid') {
+              pack.apply();
+              saveState();
+              toast(`Оплачено! Начислен набор: ${pack.title}`);
+              renderTab();
+              // Фоновая проверка статуса заказа на воркере
+              try { await fetch(`${STARS_API_URL}/api/stars/order/${encodeURIComponent(data.orderId)}`); } catch (_) {}
+            } else if (status === 'cancelled') {
+              toast('Покупка отменена');
+            } else {
+              toast('Статус оплаты: ' + status);
+            }
+          });
+        } else {
+          toast('Оплата доступна внутри Telegram Mini App');
+        }
+      } catch (err) {
+        toast('Ошибка сети при создании счёта');
+      }
+    }
+
+    // Модальное окно: История обновлений (автопоказ даже создателю)
+    function openPatchNotesModal(markSeen = true) {
+      const box = document.getElementById('modalBox');
+      box.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="text-sm font-extrabold text-amber-300">📜 История обновлений</div>
+            <div class="text-[11px] text-[#98b0ab]">Все версии и исправления</div>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-white/10 text-white text-sm">✕</button>
+        </div>
+        <div class="space-y-3">
+          ${PATCH_NOTES.map((p, idx) => `
+            <div class="rounded-xl bg-black/35 border ${idx === 0 ? 'border-amber-400/50' : 'border-white/10'} p-3">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-extrabold text-white">${p.ver} — ${p.title}</span>
+                ${idx === 0 ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">NEW</span>' : ''}
+              </div>
+              <div class="text-[10px] text-[#98b0ab] mb-2">${p.date}</div>
+              <ul class="space-y-1 text-[11px] text-[#dbe7e5] list-disc pl-4">
+                ${p.changes.map(c => `<li>${c}</li>`).join('')}
+              </ul>
+            </div>
+          `).join('')}
+        </div>
+        <button onclick="closeModal()" class="btn-amber w-full py-2.5 text-xs mt-4">Понятно, в бункер!</button>
+      `;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+
+      if (markSeen) {
+        PATCH_NOTES.forEach(p => {
+          if (!G.seenPatches.includes(p.id)) G.seenPatches.push(p.id);
+        });
+        saveState();
+      }
+    }
+
+    function openRandomEventModal() {
+      const ev = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
+      const box = document.getElementById('modalBox');
+      box.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-sm font-extrabold text-amber-300">📡 ${ev.title}</div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-white/10 text-white text-sm">✕</button>
+        </div>
+        <p class="text-xs text-[#c7d6d3] mb-4 leading-relaxed">${ev.text}</p>
+        <div class="space-y-2">
+          ${ev.options.map((opt, idx) => `
+            <button id="evOpt${idx}" class="${idx === 0 ? 'btn-amber' : 'btn-outline'} w-full py-2.5 text-xs">
+              ${opt.label}
+            </button>
+          `).join('')}
+        </div>
+      `;
+      ev.options.forEach((opt, idx) => {
+        document.getElementById('evOpt' + idx).onclick = () => {
+          opt.action();
+          saveState();
+          closeModal();
+          renderTab();
+        };
+      });
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    // Генерация снежинок
+    function initSnow() {
+      const layer = document.getElementById('snowLayer');
+      let html = '';
+      for (let i = 0; i < 24; i++) {
+        const left = Math.random() * 100;
+        const dur = 5 + Math.random() * 7;
+        const delay = Math.random() * 6;
+        const size = 9 + Math.random() * 9;
+        html += `<div class="snowflake" style="left:${left}%; animation-duration:${dur}s; animation-delay:${delay}s; font-size:${size}px;">❄</div>`;
+      }
+      layer.innerHTML = html;
+    }
+
+    // Инициализация событий UI
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.tab;
+        renderTab();
+      });
+    });
+
+    document.getElementById('menuBtn').addEventListener('click', () => {
+      document.getElementById('drawerUid').textContent = G.uid;
+      document.getElementById('drawer').classList.remove('hidden');
+    });
+
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+      document.getElementById('drawer').classList.add('hidden');
+    });
+
+    document.getElementById('drawer').addEventListener('click', (e) => {
+      if (e.target.id === 'drawer') document.getElementById('drawer').classList.add('hidden');
+    });
+
+    document.getElementById('openPatchBtn').addEventListener('click', () => {
+      document.getElementById('drawer').classList.add('hidden');
+      openPatchNotesModal(true);
+    });
+
+    document.getElementById('openEventBtn').addEventListener('click', () => {
+      document.getElementById('drawer').classList.add('hidden');
+      openRandomEventModal();
+    });
+
+    document.getElementById('saveNowBtn').addEventListener('click', () => {
+      saveState();
+      toast('Прогресс сохранён!');
+      document.getElementById('drawer').classList.add('hidden');
+    });
+
+    document.getElementById('resetGameBtn').addEventListener('click', () => {
+      localStorage.removeItem(SAVE_KEY);
+      G = createDefaultState();
+      saveState();
+      document.getElementById('drawer').classList.add('hidden');
+      toast('Сохранение сброшено!');
+      renderTab();
+      openPatchNotesModal(true);
+    });
+
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+
+    // Запуск
+    initSnow();
+    checkIncomingRef();
+    renderTab();
+    updateHeaderUI(getResRates());
+
+    // Автоматический показ нового патча при первом входе (включая создателя)
+    if (!G.seenPatches.includes('patch_13_3_ny_balance')) {
+      setTimeout(() => openPatchNotesModal(true), 450);
+    }
+
+    setInterval(gameTick, 1000);
+    setInterval(saveState, 10000);
+  </script>
+</body>
+</html>
