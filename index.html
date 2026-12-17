@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ЗОЛА: Убежище 13</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#0d1514;--rock:#16201e;--slab:#1d2b28;--line:#2b3d39;
+  --amber:#ffb347;--mint:#7ee2a8;--rust:#d2603f;--bone:#ece6d8;--dim:#8fa39d;
+  --h:'Unbounded','Arial Black',sans-serif;--b:'IBM Plex Sans',system-ui,sans-serif
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;background:var(--bg);color:var(--bone);font-family:var(--b);overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;position:relative;padding-top:env(safe-area-inset-top,0px)}
+/* resource strip */
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 10px 8px}
+.res{background:var(--rock);border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:1px}
+.res span{font-size:11px;color:var(--dim)}
+.res b{font:500 14px var(--h);letter-spacing:-.02em}
+.res small{font-size:10px;color:var(--mint)}
+.view{flex:1;overflow:auto;padding:0 10px 96px;position:relative}
+/* surface */
+.sky{height:92px;border-radius:14px 14px 0 0;position:relative;overflow:hidden;background:linear-gradient(#5b4a3c,#c48a52 88%,#e2b17a);display:flex;align-items:flex-end;justify-content:space-between;padding:10px 14px}
+.sky::before{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:#2a2119;clip-path:polygon(0 60%,18% 30%,40% 55%,62% 20%,82% 50%,100% 35%,100% 100%,0 100%)}
+.sky div{position:relative;z-index:1}
+.sky h1{font:700 17px var(--h);color:#241a12;letter-spacing:-.02em}
+.sky p{font-size:12px;color:#3a2a1c}
+.hatch{position:relative;z-index:1;font-size:12px;background:#241a12;color:var(--amber);padding:5px 10px;border-radius:20px}
+.shaft{background:repeating-linear-gradient(90deg,#121b19 0 6px,#141e1c 6px 12px);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:0 0 6px}
+.floor{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:10px;margin:6px 6px 0;background:var(--slab);border:1px solid var(--line);border-radius:10px;position:relative}
+.floor.full{border-color:var(--amber)}
+.floor.full .room{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 18px rgba(255,179,71,.55)}}
+.room{width:64px;height:64px;border-radius:8px;display:grid;place-items:center;font-size:30px;background:radial-gradient(circle at 50% 40%,var(--c) 0,#0e1514 85%);border:1px solid var(--line)}
+.fi h3{font:500 14px var(--h);letter-spacing:-.02em}
+.fi p{font-size:12px;color:var(--dim);margin-top:2px}
+.fi .bar{height:5px;background:#0d1514;border-radius:3px;margin-top:8px;overflow:hidden}
+.fi .bar i{display:block;height:100%;background:var(--c);transition:width .25s}
+.fa{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:92px}
+.btn{padding:9px 10px;border-radius:8px;font:600 13px var(--b);text-align:center;transition:transform .1s}
+.btn:active{transform:scale(.95)}
+.get{background:var(--amber);color:#2b1c05}
+.get:disabled{background:#2c3a37;color:var(--dim)}
+.upg{background:transparent;border:1px solid var(--mint);color:var(--mint);font-size:12px}
+.upg:disabled{border-color:var(--line);color:var(--dim)}
+.star-btn{background:rgba(255,179,71,.15);border:1px solid var(--amber);color:var(--amber)}
+/* dock */
+.dock{position:absolute;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(5,1fr);background:#0a100f;border:1px solid var(--line);border-radius:18px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.dock button{padding:7px 0 5px;font-size:10px;color:var(--dim);border-radius:13px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.dock button span{font-size:18px;filter:grayscale(1) opacity(.7)}
+.dock button.on{background:var(--slab);color:var(--bone)}
+.dock button.on span{filter:none}
+.dot{position:absolute;top:4px;right:20%;width:8px;height:8px;border-radius:50%;background:var(--rust)}
+/* cards */
+.card{background:var(--slab);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}
+.card.star-card{border-color:rgba(255,179,71,.45);background:linear-gradient(160deg,rgba(255,179,71,.07),var(--slab))}
+.card.afk-card{border-color:rgba(126,226,168,.4);background:linear-gradient(160deg,rgba(126,226,168,.07),var(--slab))}
+.card h2{font:500 15px var(--h);letter-spacing:-.02em}
+.card p{font-size:13px;color:var(--dim);margin-top:4px;line-height:1.4}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+.tag{font-size:12px;padding:3px 8px;border-radius:20px;background:#0d1514;border:1px solid var(--line);color:var(--bone)}
+.tag.m{color:var(--mint)}.tag.a{color:var(--amber)}.tag.r{color:var(--rust)}
+.head{padding:14px 2px 2px}.head h1{font:700 20px var(--h);letter-spacing:-.03em}.head p{color:var(--dim);font-size:13px;margin-top:4px}
+.prog{height:8px;background:#0d1514;border-radius:4px;overflow:hidden;margin-top:12px}.prog i{display:block;height:100%;background:var(--mint)}
+.log{margin-top:12px;font-size:12px;color:var(--dim);line-height:1.6}.log b{color:var(--bone);font-weight:500}
+.task.done h2{color:var(--mint)}
+/* toast */
+.toast{position:fixed;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:60;background:var(--slab);color:var(--bone);border:1px solid var(--amber);padding:11px 14px;border-radius:12px;font-size:13px;line-height:1.35;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-24px);transition:transform .22s,opacity .22s,visibility .22s;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.toast.on{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.hdr{display:flex;align-items:center;gap:10px;padding:10px 10px 0}
+.menu{width:38px;height:38px;border-radius:10px;background:var(--rock);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;flex:none}
+.lvl{flex:1}.lvl b{font:500 12px var(--h)}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.drawer{position:absolute;inset:0;z-index:40;visibility:hidden}.drawer.on{visibility:visible}
+.panel{position:absolute;left:0;top:0;bottom:0;width:84%;max-width:340px;background:#0f1816;border-right:1px solid var(--line);padding:calc(18px + env(safe-area-inset-top,0px)) 14px 20px;overflow:auto;transform:translateX(-100%);transition:transform .25s}
+.drawer.on .panel{transform:none}
+.page{position:absolute;inset:0;z-index:35;background:var(--bg);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 28px;transform:translateX(100%);transition:transform .25s,visibility .25s;visibility:hidden}
+.page.on{transform:none;visibility:visible}
+.av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--rust));display:grid;place-items:center;font:700 17px var(--h);color:#2b1c05;flex:none}
+.mi{display:flex;gap:10px;align-items:center;width:100%;padding:12px;margin-top:10px;border-radius:10px;background:var(--slab);border:1px solid var(--line);font-size:14px;text-align:left}
+.sec{font-size:12px;color:var(--dim);margin:18px 0 4px}
+.who{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.who .av{width:36px;height:36px;font-size:14px}.who small{display:block;color:var(--dim);font-size:11px}
+.link{background:#0a100f;border:1px dashed var(--line);border-radius:10px;padding:10px;font-size:12px;color:var(--mint);word-break:break-all;user-select:text}
+.btns{display:grid;grid-template-columns:1.2fr 1fr;gap:8px;margin-top:10px}
+.ev{display:flex;gap:12px;align-items:center;width:100%;margin-top:10px;padding:12px;border-radius:12px;background:linear-gradient(90deg,#3a1d14,#1d2b28);border:1px solid var(--rust);animation:glow 1.6s ease-in-out infinite}
+/* map / sectors */
+.map-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.sector{background:var(--slab);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.sector.active{border-color:var(--amber);box-shadow:0 0 14px rgba(255,179,71,.2)}
+.sector.locked{opacity:.78}
+.sector-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sector-ic{font-size:24px}
+.sector h3{font:500 13px var(--h);letter-spacing:-.02em}
+.sector p{font-size:11px;color:var(--dim);line-height:1.35}
+.ov{position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.72);display:none;align-items:flex-end}.ov.on{display:flex}
+.sheet{width:100%;background:var(--slab);border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px));border:1px solid var(--line)}
+.scene{height:130px;margin:-16px -14px 12px;border-radius:18px 18px 0 0;display:grid;place-items:center;font-size:64px;background:radial-gradient(circle at 50% 70%,var(--sc),#0d1514 75%)}
+.opt{display:block;width:100%;text-align:left;padding:12px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:#0f1816}
+.opt b{display:block;font-size:14px;font-weight:600}.opt small{color:var(--dim);font-size:12px}
+.track{position:relative;height:16px;margin-top:6px}
+.walker{position:absolute;left:0;font-size:14px;animation:walk 6s linear infinite alternate}
+@keyframes walk{to{left:calc(100% - 16px)}}
+.ember{position:absolute;bottom:26px;width:3px;height:3px;border-radius:50%;background:#ffd18a;animation:up 4s linear infinite}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.walker,.ember,.ev,.floor.full .room{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr" id="hdr"></div>
+  <div class="strip" id="strip"></div>
+  <div class="view" id="view"></div>
+  <div class="dock" id="dock">
+    <button data-t="home" class="on"><span>🏚</span>Бункер</button>
+    <button data-t="map"><span>🗺</span>Карта</button>
+    <button data-t="exp"><span>🧭</span>Вылазки</button>
+    <button data-t="ref"><span>🤝</span>Реф</button>
+    <button data-t="store"><span>⭐</span>Звёзды<i class="dot" id="radioDot" hidden></i></button>
+  </div>
+  <div class="drawer" id="drawer"><div class="scrim" data-x="dclose"></div><aside class="panel" id="panel"></aside></div>
+  <div class="page" id="page"></div>
+  <div class="ov" id="ov" data-x="ovclose"><div class="sheet" id="sheet"></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+/* ---------- Telegram & API ---------- */
+const tg = window.Telegram && window.Telegram.WebApp;
+let userName = 'Смотритель';
+if (tg) {
+  try {
+    tg.ready(); tg.expand();
+    tg.setHeaderColor('#0d1514'); tg.setBackgroundColor('#0d1514');
+    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+    const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (u && u.first_name) userName = u.first_name;
+  } catch (e) {}
+}
+const haptic = (k='light') => {
+  try {
+    tg && tg.HapticFeedback && (
+      k==='ok' ? tg.HapticFeedback.notificationOccurred('success') :
+      k==='bad' ? tg.HapticFeedback.notificationOccurred('error') :
+      tg.HapticFeedback.impactOccurred('light')
+    );
+  } catch(e){}
+};
+
+const STARS_API_URL = 'https://floral-heart-a278.ivananovskij84.workers.dev';
+const uid = String((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || 'demo');
+const refCode = 'CHRONO-' + uid.replace(/[^a-zA-Z0-9_-]/g, '');
+
+function generateRefLink(){
+  const botUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.receiver && tg.initDataUnsafe.receiver.username) || '';
+  if (botUser) {
+    return `https://t.me/${botUser}?startapp=ref_${encodeURIComponent(refCode)}`;
+  }
+  const originPath = (window.location && window.location.origin && window.location.origin !== 'null')
+    ? `${window.location.origin}${window.location.pathname || '/'}`
+    : 'https://t.me/share/url';
+  if (originPath === 'https://t.me/share/url') {
+    return `https://t.me/share/url?url=${encodeURIComponent('https://example.com')}&text=${encodeURIComponent('Код призыва в Убежище 13: ' + refCode)}`;
+  }
+  return `${originPath}?ref=${encodeURIComponent(refCode)}`;
+}
+const refLink = () => generateRefLink();
+
+/* ---------- История обновлений (показывается 1 раз на каждый патч) ---------- */
+const PATCH_NOTES = [
+  {
+    id: 'patch_13_2_afk2h',
+    ver: 'v0.9.2',
+    title: 'АФК-фарм ограничен 2 часами и ручным обновлением',
+    body: 'Автосбор при выходе работает ровно до 2 часов (120 мин). Зайдите и нажмите «Обновить АФК», чтобы забрать накопленное и перезапустить отсчёт.'
+  },
+  {
+    id: 'patch_13_1_ref_tab',
+    ver: 'v0.9.1',
+    title: 'Отдельный сектор рефералов и карта уровней',
+    body: 'Реферальная система вынесена в отдельный раздел «Реф» с генерацией ссылки, бонусами и вехами искр.'
+  }
+];
+
+/* ---------- Данные игры и карты уровней ---------- */
+const FLOORS = [
+  {id:'pow', n:'Реактор',      r:'power', ic:'⚡', base:2,   c:'#e8c14a', c0:40},
+  {id:'wat', n:'Конденсатор',  r:'water', ic:'💧', base:1.5, c:'#58b8e6', c0:25},
+  {id:'food',n:'Гидропоника',  r:'food',  ic:'🌾', base:1.2, c:'#7ee2a8', c0:25},
+  {id:'ws',  n:'Мастерская',   r:'scrap', ic:'🔩', base:1,   c:'#d2603f', c0:15}
+];
+const SECTORS = [
+  {id:'s1', lvl:1, ic:'🏚', name:'Сектор 01 · Кратер',  bonus:1.0,  scrap:60,  txt:'Базовый периметр Убежища 13. Стабильный фон.'},
+  {id:'s2', lvl:2, ic:'🏭', name:'Сектор 02 · Цеха',    bonus:1.15, scrap:120, txt:'Заброшенные плавильни. +15% к добыче этажей.'},
+  {id:'s3', lvl:3, ic:'📡', name:'Сектор 03 · Ретранс', bonus:1.30, scrap:220, txt:'Старые антенны связи. +30% к добыче этажей.'},
+  {id:'s4', lvl:4, ic:'☢', name:'Сектор 04 · Ядро',    bonus:1.50, scrap:360, txt:'Глубокий контур урана. +50% к добыче этажей.'}
+];
+const RES = {power:['⚡','Энергия'],water:['💧','Вода'],food:['🌾','Еда'],scrap:['🔩','Металл']};
+const ROUTES = [
+  {n:'Руины склада', d:30,  cost:10, lo:40,  hi:70,  spark:.05, risk:.10, txt:'Рядом, но бедно'},
+  {n:'Станция метро', d:120, cost:30, lo:160, hi:240, spark:.12, risk:.20, txt:'Темно, шумно, выгодно'},
+  {n:'Радиовышка',    d:300, cost:60, lo:450, hi:600, spark:.25, risk:.30, txt:'Далеко. Есть сигнал'}
+];
+const TASKS = [
+  {k:'collect', n:'Собрать ресурсы 5 раз', need:5, rew:3},
+  {k:'exp',     n:'Отправить вылазку',     need:1, rew:2},
+  {k:'upg',     n:'Улучшить любой этаж',   need:1, rew:2}
+];
+const STAR_PACKS = [
+  {
+    id:'pack_sparks_25',
+    title:'Связка искр (+25 ✦)',
+    desc:'Добавляет 25 редких искр ✦ для ускорения вылазок и форсажа.',
+    stars:25,
+    apply:() => { G.sparks += 25; }
+  },
+  {
+    id:'pack_convoy_50',
+    title:'Конвой бункера 13',
+    desc:'Доставляет +180 ⚡, +220 💧, +220 🌾 и +260 🔩 на склад.',
+    stars:50,
+    apply:() => {
+      G.res.power += 180;
+      G.res.water += 220;
+      G.res.food += 220;
+      G.res.scrap += 260;
+    }
+  },
+  {
+    id:'pack_overdrive_75',
+    title:'Форсаж ×2 на 30 мин + 20 ✦',
+    desc:'Продлевает ускорение ×2 на 30 минут и начисляет +20 ✦.',
+    stars:75,
+    apply:() => {
+      G.boostEnd = Math.max(Date.now(), G.boostEnd) + 30 * 60000;
+      G.sparks += 20;
+    }
+  }
+];
+const CAP_SEC = 600, AFK_MAX_SEC = 2 * 3600;
+const today = () => new Date().toISOString().slice(0,10);
+const fresh = () => ({
+  res:{power:20,water:60,food:60,scrap:50}, sparks:3,
+  fl:FLOORS.map(()=>({l:1,acc:0})), t:Date.now(),
+  afkSince:Date.now(), afkPendingSec:0,
+  exp:null, boostEnd:0, log:[],
+  lvl:1, xp:0, sector:'s1', unlocked:{s1:true},
+  refs:[], refDone:{}, seenPatches:[],
+  evt:null, nextEvt:Date.now()+40000, by:null,
+  day:today(), prog:{collect:0,exp:0,upg:0}, claimed:{}, signal:false
+});
+let G = fresh();
+const KEY = 'zola13_save_v4';
+const $ = s => document.querySelector(s);
+
+/* ---------- Сохранение ---------- */
+function save(){
+  G.t = Date.now();
+  const s = JSON.stringify(G);
+  try { localStorage.setItem(KEY, s); } catch(e){}
+  try { tg && tg.CloudStorage && tg.CloudStorage.setItem(KEY, s); } catch(e){}
+}
+function load(cb){
+  const apply = raw => {
+    try {
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && Array.isArray(d.fl)) {
+          G = Object.assign(fresh(), d, {
+            res: Object.assign(fresh().res, d.res || {}),
+            fl: FLOORS.map((_,i) => Object.assign({l:1,acc:0}, (d.fl && d.fl[i]) || {})),
+            unlocked: Object.assign({s1:true}, d.unlocked || {}),
+            prog: Object.assign({collect:0,exp:0,upg:0}, d.prog || {}),
+            claimed: Object.assign({}, d.claimed || {}),
+            refDone: Object.assign({}, d.refDone || {}),
+            seenPatches: Array.isArray(d.seenPatches) ? d.seenPatches : [],
+            refs: Array.isArray(d.refs) ? d.refs : []
+          });
+          if (!G.afkSince) G.afkSince = G.t || Date.now();
+        }
+      }
+    } catch(e){}
+    cb();
+  };
+  if (tg && tg.CloudStorage && tg.CloudStorage.getItem) {
+    let done = false;
+    tg.CloudStorage.getItem(KEY, (err, v) => {
+      if (done) return; done = true;
+      if (v) apply(v);
+      else { let l=null; try{l=localStorage.getItem(KEY)}catch(e){} apply(l); }
+    });
+    setTimeout(() => {
+      if (!done) { done = true; let l=null; try{l=localStorage.getItem(KEY)}catch(e){} apply(l); }
+    }, 1200);
+  } else {
+    let l=null; try{l=localStorage.getItem(KEY)}catch(e){} apply(l);
+  }
+}
+
+/* ---------- Переход в раздел покупки за звёзды при нехватке ---------- */
+let tab = 'home';
+function goStarsShop(reason){
+  tab = 'store';
+  document.querySelectorAll('#dock button').forEach(b=>b.classList.toggle('on', b.dataset.t==='store'));
+  render();
+  const v = $('#view');
+  const sec = v.querySelector('#starsSection');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  haptic('bad');
+  toast(reason || 'Не хватает ресурсов — выберите набор за звёзды ⭐');
+}
+
+/* ---------- Расчёты и АФК-фарм (строго 2 часа макс + ручное обновление) ---------- */
+const boost = () => Date.now() < G.boostEnd ? 2 : 1;
+const refB = () => 1 + Math.min(.5, .05 * G.refs.length);
+const curSector = () => SECTORS.find(s => s.id === G.sector) || SECTORS[0];
+const rate = i => FLOORS[i].base * G.fl[i].l * boost() * refB() * curSector().bonus;
+const capOf = i => FLOORS[i].base * G.fl[i].l * CAP_SEC;
+const upCost = i => Math.round(FLOORS[i].c0 * Math.pow(1.65, G.fl[i].l - 1));
+const fmt = n => n >= 10000 ? (n/1000).toFixed(1)+'K' : Math.floor(n).toString();
+
+function getAfkSec(){
+  const elapsed = Math.max(0, (Date.now() - (G.afkSince || G.t || Date.now())) / 1000);
+  return Math.min(AFK_MAX_SEC, Math.max(G.afkPendingSec || 0, elapsed));
+}
+
+function tick(dt){
+  FLOORS.forEach((f,i)=>{ G.fl[i].acc = Math.min(capOf(i), G.fl[i].acc + rate(i)*dt); });
+}
+
+function claimAfkFarm(){
+  const sec = Math.floor(getAfkSec());
+  if (sec < 1) {
+    toast('АФК-накоплений пока нет. Подождите или вернитесь позже.');
+    return;
+  }
+  const gained = {};
+  FLOORS.forEach((f, i) => {
+    const amount = Math.floor(rate(i) * sec);
+    if (amount > 0) {
+      G.res[f.r] += amount;
+      gained[f.r] = amount;
+    }
+  });
+  G.afkPendingSec = 0;
+  G.afkSince = Date.now();
+  haptic('ok');
+  save();
+  render();
+  toast(`АФК обновлено (${hhmmss(sec)} / 2:00:00): +${gained.power||0}⚡ +${gained.water||0}💧 +${gained.food||0}🌾 +${gained.scrap||0}🔩`);
+}
+
+function dailyReset(){
+  if (G.day !== today()) { G.day = today(); G.prog={collect:0,exp:0,upg:0}; G.claimed={}; G.signal=false; }
+}
+let toastT;
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2800);
+}
+
+/* ---------- Действия ---------- */
+function collect(i){
+  const f = FLOORS[i], a = Math.floor(G.fl[i].acc);
+  if (a < 1) return;
+  G.res[f.r] += a; G.fl[i].acc -= a; G.prog.collect++; addXp(1);
+  haptic(); save(); render();
+}
+function upgrade(i){
+  const c = upCost(i);
+  if (G.res.scrap < c) {
+    goStarsShop(`Не хватает металла (${c} 🔩) — пополните запасы за звёзды ⭐`);
+    return;
+  }
+  G.res.scrap -= c; G.fl[i].l++; G.prog.upg++; addXp(10); haptic('ok'); save(); render();
+}
+function selectOrUnlockSector(id){
+  const s = SECTORS.find(x => x.id === id);
+  if (!s) return;
+  if (G.unlocked[s.id]) {
+    G.sector = s.id;
+    haptic('ok'); toast('Переход в ' + s.name); save(); render(); return;
+  }
+  if (G.lvl < s.lvl) { toast('Нужен уровень смотрителя ' + s.lvl); haptic('bad'); return; }
+  if (G.res.scrap < s.scrap) {
+    goStarsShop(`Не хватает ${s.scrap} 🔩 для сектора — пополните за звёзды ⭐`);
+    return;
+  }
+  G.res.scrap -= s.scrap; G.unlocked[s.id] = true; G.sector = s.id; addXp(15);
+  haptic('ok'); toast('Открыт ' + s.name + '!'); save(); render();
+}
+function startExp(i){
+  const r = ROUTES[i];
+  if (G.exp) return;
+  if (G.res.water < r.cost || G.res.food < r.cost) {
+    goStarsShop(`Нужно по ${r.cost} 💧 и 🌾 — пополните припасы за звёзды ⭐`);
+    return;
+  }
+  G.res.water -= r.cost; G.res.food -= r.cost; G.prog.exp++;
+  G.exp = {i, end: Date.now() + r.d*1000};
+  haptic('ok'); save(); render();
+}
+function finishExp(){
+  if (!G.exp) return;
+  const r = ROUTES[G.exp.i]; G.exp = null;
+  let line;
+  if (Math.random() < r.risk) {
+    const back = Math.round(r.cost*.5); G.res.water += back; G.res.food += back;
+    line = 'Группа вернулась ни с чем: «'+r.n+'» оказалась ловушкой. Припасы частично спасены.';
+    haptic('bad');
+  } else {
+    const s = Math.round(r.lo + Math.random()*(r.hi-r.lo)); G.res.scrap += s;
+    line = 'Из «'+r.n+'» принесли '+s+' металла';
+    if (Math.random() < r.spark) { G.sparks++; line += ' и 1 искру'; }
+    haptic('ok');
+  }
+  addXp(15); G.log.unshift(line); G.log = G.log.slice(0,5);
+  toast(line); save(); render();
+}
+function speedUp(){
+  if (!G.exp) return;
+  if (G.sparks<1) { goStarsShop('Нет искр ✦ — возьмите набор за звёзды ⭐'); return; }
+  G.sparks--; finishExp();
+}
+function claim(k){
+  const t = TASKS.find(x=>x.k===k);
+  if (G.claimed[k] || G.prog[k] < t.need) return;
+  G.claimed[k] = true; G.sparks += t.rew; addXp(5); haptic('ok'); toast('+'+t.rew+' искр'); save(); render();
+}
+function daily(){ if (G.signal) return; G.signal = true; const m = 40; G.res.water += m; G.res.food += m; G.res.scrap += m; G.sparks++; haptic('ok'); toast('Сигнал принят: +'+m+' всего и +1 искра'); save(); render(); }
+function buyBoost(){
+  if (G.sparks<5) { goStarsShop('Не хватает 5 искр ✦ — пополните баланс за звёзды ⭐'); return; }
+  G.sparks-=5; G.boostEnd = Math.max(Date.now(),G.boostEnd)+10*60000; haptic('ok'); save(); render();
+}
+function convert(){
+  if (G.res.power<50) { goStarsShop('Не хватает 50 ⚡ — пополните ресурсы за звёзды ⭐'); return; }
+  G.res.power-=50; G.res.scrap+=80; haptic('ok'); save(); render();
+}
+
+/* ---------- Оплата звёздами (STARS_API_URL + стандартные цены 25/50/75 ⭐) ---------- */
+function grantStarPack(pack){
+  pack.apply();
+  save();
+  render();
+  haptic('ok');
+  toast(`Оплачено ${pack.stars} ⭐ — ${pack.title}`);
+}
+async function pollOrderPaid(orderId){
+  for (let i=0; i<10; i++) {
+    await new Promise(r => setTimeout(r, 900));
+    try {
+      const res = await fetch(`${STARS_API_URL}/api/stars/order/${encodeURIComponent(orderId)}`);
+      const data = await res.json();
+      if (data && data.status === 'paid') return true;
+    } catch(e){}
+  }
+  return false;
+}
+function openStarModal(pack){
+  $('#sheet').innerHTML = `
+    <div class="scene" style="--sc:#6b4e1e">⭐</div>
+    <h2 style="font:500 17px var(--h)">${pack.title}</h2>
+    <p style="color:var(--dim);font-size:13px;margin-top:6px;line-height:1.4">${pack.desc}</p>
+    <div class="card" style="margin-top:12px">
+      <div class="row" style="margin-top:0"><span class="tag a">Цена: ${pack.stars} ⭐</span><span class="tag m">Telegram Stars</span></div>
+    </div>
+    <div class="btns" style="margin-top:14px">
+      <button class="btn get" data-x="starpay" data-id="${pack.id}">Оплатить ${pack.stars} ⭐</button>
+      <button class="btn upg" data-x="ovclose">Отмена</button>
+    </div>`;
+  $('#ov').classList.add('on');
+}
+async function buyWithStars(packId){
+  const pack = STAR_PACKS.find(p => p.id === packId);
+  if (!pack) return;
+  haptic();
+  $('#ov').classList.remove('on');
+
+  if (STARS_API_URL && tg && typeof tg.openInvoice === 'function') {
+    try {
+      const resp = await fetch(`${STARS_API_URL}/api/stars/create-invoice`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          packId: pack.id,
+          userId: uid,
+          initData: tg.initData || ''
+        })
+      });
+      const data = await resp.json();
+      if (data && data.ok && data.invoiceLink) {
+        tg.openInvoice(data.invoiceLink, async (status) => {
+          if (status === 'paid') {
+            const ok = data.orderId ? await pollOrderPaid(data.orderId) : true;
+            if (ok) grantStarPack(pack);
+            else toast('Оплата проверяется сервером...');
+          } else {
+            toast('Оплата отменена');
+          }
+        });
+        return;
+      }
+    } catch(e){}
+  }
+  grantStarPack(pack);
+}
+
+/* ---------- История обновлений (показывается 1 раз на каждый патч) ---------- */
+function getUnseenPatches(){
+  return PATCH_NOTES.filter(p => !G.seenPatches.includes(p.id));
+}
+function markPatchSeen(id){
+  if (!G.seenPatches.includes(id)) {
+    G.seenPatches.push(id);
+    save();
+  }
+}
+function openNextUnseenPatch(){
+  const unseen = getUnseenPatches();
+  if (!unseen.length) return false;
+  const p = unseen[0];
+  markPatchSeen(p.id);
+  $('#sheet').innerHTML = `
+    <div class="scene" style="--sc:#2e5a4d">📜</div>
+    <div class="row" style="margin-top:0"><span class="tag a">${p.ver}</span><span class="tag m">Показывается 1 раз</span></div>
+    <h2 style="font:500 17px var(--h);margin-top:8px">${p.title}</h2>
+    <p style="color:var(--dim);font-size:13px;margin-top:6px;line-height:1.45">${p.body}</p>
+    <button class="btn get" style="width:100%;margin-top:14px" data-x="patchnext">Принято</button>`;
+  $('#ov').classList.add('on');
+  return true;
+}
+
+/* ---------- Отрисовка ---------- */
+const mmss = s => { s=Math.max(0,Math.floor(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+const hhmmss = s => {
+  s = Math.max(0, Math.min(AFK_MAX_SEC, Math.floor(s)));
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  return h + ':' + String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+};
+
+function renderStrip(){
+  $('#strip').innerHTML = Object.keys(RES).map(k=>{
+    const i = FLOORS.findIndex(f=>f.r===k);
+    return `<div class="res"><span>${RES[k][0]} ${RES[k][1]}</span><b>${fmt(G.res[k])}</b><small>+${rate(i).toFixed(1)}/с</small></div>`;
+  }).join('');
+}
+
+function afkCardHtml(){
+  const sec = Math.floor(getAfkSec());
+  const pct = Math.min(100, (sec / AFK_MAX_SEC) * 100);
+  const estScrap = Math.floor(rate(3) * sec);
+  const estPower = Math.floor(rate(0) * sec);
+  const capped = sec >= AFK_MAX_SEC;
+  return `<div class="card afk-card">
+    <div class="row" style="margin-top:0"><h2>АФК-фарм бункера</h2><span class="tag ${capped?'a':'m'}">${hhmmss(sec)} / 2:00:00</span></div>
+    <p>Копит до 2 часов в офлайне. Нажмите «Обновить АФК», чтобы зачислить ресурсы и сбросить таймер.</p>
+    <div class="prog"><i style="width:${pct}%"></i></div>
+    <div class="row">
+      <span class="tag">+${estPower}⚡ · +${estScrap}🔩</span>
+      <button class="btn get" data-a="afkclaim" ${sec<1?'disabled':''}>Обновить АФК</button>
+    </div>
+  </div>`;
+}
+
+function viewHome(){
+  const sec = curSector();
+  const floors = FLOORS.map((f,i)=>{
+    const a = Math.floor(G.fl[i].acc), full = G.fl[i].acc >= capOf(i)-0.01, c = upCost(i);
+    return `<div class="floor ${full?'full':''}" style="--c:${f.c}">
+      <div class="room" style="animation-delay:${ph(1.6)}">${f.ic}</div>
+      <div class="fi"><h3>${f.n} · ур. ${G.fl[i].l}</h3><p>${rate(i).toFixed(1)} в секунду</p><div class="track"><span class="walker" style="animation-delay:${ph(12,i*1.7)}">🧑‍🔧</span></div><div class="bar"><i style="width:${Math.min(100,G.fl[i].acc/capOf(i)*100)}%"></i></div></div>
+      <div class="fa"><button class="btn get" data-a="get" data-i="${i}" ${a<1?'disabled':''}>Забрать ${a}</button>
+      <button class="btn upg" data-a="upg" data-i="${i}">🔩 ${c}</button></div></div>`;
+  }).join('');
+  return `${evtCard()}<div class="sky">${embers()}<div><h1>Убежище 13</h1><p>${sec.name} · ×${sec.bonus.toFixed(2)}</p></div><span class="hatch">${boost()>1?'⚡ ускорение ×2':'люк закрыт'}</span></div><div class="shaft">${floors}</div>
+  ${afkCardHtml()}
+  <div class="card"><h2>Переработка</h2><p>Излишки энергии можно пустить на переплавку: 50 энергии → 80 металла.</p><div class="row"><span class="tag a">⚡ 50 → 🔩 80</span><button class="btn upg" data-a="conv">Переплавить</button></div></div>`;
+}
+
+function viewMap(){
+  const cards = SECTORS.map(s => {
+    const active = G.sector === s.id;
+    const unl = !!G.unlocked[s.id];
+    const reqOk = G.lvl >= s.lvl;
+    let btnHtml = '';
+    if (active) btnHtml = `<button class="btn upg" disabled>Активен</button>`;
+    else if (unl) btnHtml = `<button class="btn get" data-a="sec" data-id="${s.id}">Выбрать</button>`;
+    else btnHtml = `<button class="btn upg" data-a="sec" data-id="${s.id}">🔩 ${s.scrap}</button>`;
+    return `<div class="sector ${active?'active':''} ${!unl && !reqOk ? 'locked':''}">
+      <div class="sector-top"><span class="sector-ic">${s.ic}</span><span class="tag ${unl?'m':'a'}">Ур. ${s.lvl}</span></div>
+      <h3>${s.name}</h3>
+      <p>${s.txt}</p>
+      <div class="row" style="margin-top:auto"><span class="tag">×${s.bonus.toFixed(2)}</span>${btnHtml}</div>
+    </div>`;
+  }).join('');
+  return `<div class="head"><h1>Карта секторов</h1><p>Открывайте уровни пустоши, чтобы усиливать добычу бункера.</p></div><div class="map-grid">${cards}</div>`;
+}
+
+function viewExp(){
+  let cur = '';
+  if (G.exp) {
+    const r = ROUTES[G.exp.i], left = (G.exp.end-Date.now())/1000, p = 100-left/r.d*100;
+    cur = `<div class="card"><h2>В пути: ${r.n}</h2><p>Группа вернётся через ${mmss(left)}</p><div class="prog"><i style="width:${p}%"></i></div>
+    <div class="row"><span class="tag">риск ${Math.round(r.risk*100)}%</span><button class="btn upg" data-a="speed">Ускорить за 1 ✦</button></div></div>`;
+  }
+  const routes = ROUTES.map((r,i)=>`<div class="card"><h2>${r.n}</h2><p>${r.txt}</p>
+    <div class="row"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">⏱ ${mmss(r.d)}</span><span class="tag m">💧🌾 ${r.cost}</span><span class="tag a">🔩 ${r.lo}–${r.hi}</span><span class="tag r">☠ ${Math.round(r.risk*100)}%</span></div></div>
+    <div class="row"><span class="tag">шанс ✦ ${Math.round(r.spark*100)}%</span><button class="btn get" data-a="go" data-i="${i}" ${G.exp?'disabled':''}>Отправить</button></div></div>`).join('');
+  const log = G.log.length ? `<div class="log">${G.log.map(l=>'<div>• '+l+'</div>').join('')}</div>` : '';
+  return `<div class="head"><h1>Вылазки</h1><p>Одна группа за раз. Припасы тратятся сразу.</p></div>${cur}${routes}${log}`;
+}
+
+/* ---------- Раздел Рефералов ("Реф") с динамической генерацией ссылки ---------- */
+const MS = [[1,2],[3,5],[5,8],[10,15]];
+const ini = n => (n||'?')[0].toUpperCase();
+const who = (n,sub,l) => `<div class="who"><div class="av">${ini(n)}</div><div><b style="font-size:14px;font-weight:500">${n}</b><small>${sub}</small></div><span class="tag a" style="margin-left:auto">LVL ${l}</span></div>`;
+
+function viewRef(){
+  const n = G.refs.length;
+  const bonusPct = Math.round((refB()-1)*100);
+  const milestones = MS.map((m,i)=>{
+    const d = !!G.refDone[i];
+    const ok = n >= m[0];
+    return `<div class="card">
+      <h2>Пригласить ${m[0]} союзников</h2>
+      <div class="prog"><i style="width:${Math.min(100,n/m[0]*100)}%"></i></div>
+      <div class="row">
+        <span class="tag a">+${m[1]} ✦</span>
+        <button class="btn ${ok&&!d?'get':'upg'}" data-a="mclaim" data-i="${i}" ${ok&&!d?'':'disabled'}>${d?'Получено':'Забрать'}</button>
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="head"><h1>Рефералы</h1><p>Каждый приглашённый даёт +5% к добыче этажей (до +50%).</p></div>
+  <div class="card">
+    <h2>Сгенерированная ссылка</h2>
+    <p>Код: <b style="color:var(--amber)">${refCode}</b></p>
+    <div class="link" style="margin-top:10px">${refLink()}</div>
+    <div class="btns">
+      <button class="btn get" data-a="invite">Пригласить</button>
+      <button class="btn upg" data-a="copy">Копировать</button>
+    </div>
+  </div>
+  <div class="row"><span class="tag m">Союзников: ${n}</span><span class="tag a">Бонус: +${bonusPct}%</span></div>
+  ${milestones}
+  <div class="sec">Приглашённые в бункер</div>
+  ${n ? G.refs.map(r=>who(r.name,'в убежище',r.lvl)).join('') : '<div class="card"><p style="margin-top:0">Пока никого нет. Поделитесь сгенерированной ссылкой с союзниками.</p></div>'}`;
+}
+
+function viewStore(){
+  const left = Math.max(0,(G.boostEnd-Date.now())/1000);
+  const tasks = TASKS.map(t=>{
+    const p = Math.min(t.need,G.prog[t.k]), done = G.claimed[t.k], ready = !done && p>=t.need;
+    return `<div class="card task ${done?'done':''}"><h2>${t.n}</h2><p>${p} из ${t.need}</p><div class="prog"><i style="width:${p/t.need*100}%"></i></div>
+    <div class="row"><span class="tag a">+${t.rew} ✦</span><button class="btn ${ready?'get':'upg'}" data-a="claim" data-k="${t.k}" ${ready?'':'disabled'}>${done?'Получено':'Забрать'}</button></div></div>`;
+  }).join('');
+  const packs = STAR_PACKS.map(p=>`<div class="card star-card"><h2>${p.title}</h2><p>${p.desc}</p>
+    <div class="row"><span class="tag a">${p.stars} ⭐</span><button class="btn star-btn" data-a="starmodal" data-id="${p.id}">Купить ${p.stars} ⭐</button></div></div>`).join('');
+  return `<div class="head"><h1>Склад и Звёзды</h1><p>Искры ✦: <b style="color:var(--amber)">${G.sparks}</b> · Ускорения и наборы за ⭐</p></div>
+  <div class="card"><h2>Форсаж ×2</h2><p>Все этажи работают вдвое быстрее 10 минут. Время суммируется.</p>
+  <div class="row"><span class="tag">${left>0?'осталось '+mmss(left):'не активен'}</span><button class="btn get" data-a="boost">5 ✦</button></div></div>
+  <div class="card"><h2>Ежедневный сигнал</h2><p>Короткая передача с запасами для убежища.</p><div class="row"><span class="tag m">+40 всего · +1 ✦</span><button class="btn get" data-a="sig" ${G.signal?'disabled':''}>${G.signal?'Принят':'Принять'}</button></div></div>
+  ${tasks}
+  <div id="starsSection" class="sec">Покупка за Telegram Stars</div>
+  ${packs}`;
+}
+
+function render(){
+  renderHdr(); renderStrip();
+  const v = $('#view'), top = v.scrollTop;
+  v.innerHTML = {home:viewHome,map:viewMap,exp:viewExp,ref:viewRef,store:viewStore}[tab]();
+  v.scrollTop = top;
+  const ready = TASKS.some(t=>!G.claimed[t.k] && G.prog[t.k]>=t.need) || !G.signal;
+  $('#radioDot').hidden = !ready;
+}
+
+/* ---------- Уровень игрока и боковое меню (без чужих ников) ---------- */
+const need = l => Math.round(20 * Math.pow(l, 1.5));
+function addXp(n){
+  G.xp += n;
+  while (G.xp >= need(G.lvl)) {
+    G.xp -= need(G.lvl); G.lvl++;
+    if (G.lvl % 3 === 0) G.sparks++;
+    haptic('ok'); toast('Уровень '+G.lvl+'!'+(G.lvl%3===0?' +1 ✦':''));
+  }
+}
+function renderHdr(){
+  $('#hdr').innerHTML = `<button class="menu" data-x="drawer" aria-label="Меню">☰</button>
+  <div class="lvl"><b>Ур. ${G.lvl}</b><div class="prog" style="margin-top:4px;height:6px"><i style="width:${G.xp/need(G.lvl)*100}%;background:var(--amber)"></i></div></div>
+  <span class="tag a">✦ ${G.sparks}</span>`;
+}
+
+const SURV = [['Марта','Инженер-реакторщик'],['Игнат','Водник'],['Лея','Агроном'],['Тимур','Механик']];
+function openDrawer(){
+  const unseenCount = getUnseenPatches().length;
+  $('#panel').innerHTML = `<div style="display:flex;gap:12px;align-items:center"><div class="av">${ini(userName)}</div><div><b style="font:500 15px var(--h)">${userName}</b><small style="display:block;color:var(--dim);margin-top:2px">Смотритель · ур. ${G.lvl}</small></div></div>
+  <div class="prog"><i style="width:${G.xp/need(G.lvl)*100}%;background:var(--amber)"></i></div><p style="font-size:11px;color:var(--dim);margin-top:4px">${G.xp} / ${need(G.lvl)} опыта</p>
+  <button class="mi" data-x="openref">🤝 Раздел рефералов <span class="tag m" style="margin-left:auto">${G.refs.length}</span></button>
+  <button class="mi" data-x="openhistory">📜 История обновлений <span class="tag a" style="margin-left:auto">${unseenCount ? unseenCount+' нов.' : 'архив'}</span></button>
+  <button class="mi" data-x="openstars">⭐ Покупка за звёзды <span class="tag a" style="margin-left:auto">25–75 ⭐</span></button>
+  <div class="sec">Жители убежища</div>${SURV.map((s,i)=>who(s[0],s[1],G.fl[i].l)).join('')}`;
+  $('#drawer').classList.add('on');
+}
+
+function renderHistoryPage(){
+  const items = PATCH_NOTES.map(p => {
+    const seen = G.seenPatches.includes(p.id);
+    return `<div class="card">
+      <div class="row" style="margin-top:0"><h2>${p.ver} · ${p.title}</h2><span class="tag ${seen?'m':'a'}">${seen?'Просмотрено':'Новое'}</span></div>
+      <p>${p.body}</p>
+    </div>`;
+  }).join('');
+  $('#page').innerHTML = `<button class="mi" data-x="rback" style="width:auto;padding:8px 12px;margin-top:0">← Назад</button>
+  <div class="head"><h1>История обновлений</h1><p>Новые заметки показываются при входе один раз и не повторяются повторно.</p></div>${items}`;
+}
+
+/* ---------- События ---------- */
+const ph = (m,o=0) => '-' + (((Date.now()/1000+o)%m).toFixed(2)) + 's';
+const embers = () => [12,28,47,66,84].map((x,i)=>`<i class="ember" style="left:${x}%;animation-delay:${ph(4,i*.8)}"></i>`).join('');
+const EVENTS = [
+  {ic:'🚰',sc:'#2f6f8f',t:'Утечка в конденсаторе',d:'Труба дала течь, вода уходит в пол. Решай быстро.',o:[
+    {t:'Заварить трубу',s:'−20 🔩 · вернёшь +40 💧',c:{scrap:20},g:{water:40},m:'Труба заварена, воды стало больше.'},
+    {t:'Махнуть рукой',s:'потеряешь 30 💧',g:{water:-30},m:'Часть воды ушла в вентиляцию.'}]},
+  {ic:'🧳',sc:'#6b5a2a',t:'Чужаки у люка',d:'Двое путников просят убежища. Оружия не видно.',o:[
+    {t:'Впустить',s:'−15 🌾 · 50%: +60 🔩 и ✦, иначе −20 🔩',c:{food:15},r:.5,g:{scrap:60,sparks:1},b:{scrap:-20},m:'Путники оказались торговцами. Обмен вышел выгодным.',mb:'Гости прихватили часть металла и исчезли.'},
+    {t:'Не открывать',s:'безопасно',m:'Люк остался закрыт. Они ушли.'}]},
+  {ic:'🌪',sc:'#8a5a3a',t:'Пылевая буря',d:'Фильтры забиваются, на поверхности видимость ноль.',o:[
+    {t:'Закрыть шлюзы',s:'−15 ⚡ · +30 🔩 обломков',c:{power:15},g:{scrap:30},m:'Шлюзы выдержали, обломки собрали у входа.'},
+    {t:'Выйти за добычей',s:'50%: +80 🔩, иначе −30 💧',r:.5,g:{scrap:80},b:{water:-30},m:'Рискнули и вернулись с богатой добычей.',mb:'Буря застала группу, часть воды потрачена.'}]},
+  {ic:'🐀',sc:'#4a5a3a',t:'Крысы в хранилище',d:'Кто-то грызёт мешки с зерном.',o:[
+    {t:'Потравить',s:'−15 🔩 · +30 🌾',c:{scrap:15},g:{food:30},m:'Грызуны ушли, зерно спасено.'},
+    {t:'Ловить вручную',s:'60%: +20 🌾, иначе −40 🌾',r:.6,g:{food:20},b:{food:-40},m:'Поймали всех и нашли заначку.',mb:'Крысы утащили часть запасов.'}]}
+];
+const give = (o,s=1) => { for (const k in o) { const v = o[k]*s; if (k==='sparks') G.sparks = Math.max(0,G.sparks+v); else G.res[k] = Math.max(0,G.res[k]+v); } };
+const has = o => Object.keys(o||{}).every(k => (k==='sparks'?G.sparks:G.res[k]) >= o[k]);
+function evtCard(){
+  if (G.evt === null) return '';
+  const e = EVENTS[G.evt];
+  return `<button class="ev" data-x="evt" style="animation-delay:${ph(1.6)}"><span style="font-size:34px">${e.ic}</span><span style="text-align:left"><b style="font:500 14px var(--h)">${e.t}</b><br><small style="color:var(--dim)">Нужно твоё решение</small></span></button>`;
+}
+function openEvt(){
+  const e = EVENTS[G.evt]; if (!e) return;
+  $('#sheet').innerHTML = `<div class="scene" style="--sc:${e.sc}">${e.ic}</div><h2 style="font:500 17px var(--h)">${e.t}</h2><p style="color:var(--dim);font-size:13px;margin-top:6px;line-height:1.4">${e.d}</p>`
+   + e.o.map((o,i)=>`<button class="opt" data-x="pick" data-i="${i}"><b>${o.t}</b><small>${o.s}</small></button>`).join('');
+  $('#ov').classList.add('on');
+}
+function pick(i){
+  const o = EVENTS[G.evt].o[i];
+  if (!has(o.c)) { goStarsShop('Не хватает припасов — пополните запасы за звёзды ⭐'); $('#ov').classList.remove('on'); return; }
+  give(o.c||{}, -1);
+  const ok = o.r === undefined || Math.random() < o.r;
+  give(ok ? (o.g||{}) : (o.b||{}));
+  const m = ok ? o.m : o.mb;
+  G.evt = null; G.nextEvt = Date.now() + (60 + Math.random()*60)*1000;
+  G.log.unshift(m); G.log = G.log.slice(0,5); addXp(10);
+  $('#ov').classList.remove('on'); toast(m); haptic(ok?'ok':'bad'); save(); render();
+}
+
+/* ---------- Синхронизация рефералов ---------- */
+async function syncRefs(){
+  if (!STARS_API_URL) return;
+  try {
+    const res = await fetch(`${STARS_API_URL}/api/referral/sync`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: uid,
+        name: userName,
+        lvl: G.lvl,
+        by: G.by || null,
+        initData: (tg && tg.initData) || ''
+      })
+    });
+    const data = await res.json();
+    if (data && Array.isArray(data.allies)) {
+      G.refs = data.allies;
+      save();
+      render();
+    }
+  } catch(e){}
+}
+
+function invite(){
+  const u = 'https://t.me/share/url?url='+encodeURIComponent(refLink())+'&text='+encodeURIComponent('Заходи в «Убежище 13»: строй бункер и выживай!');
+  tg && tg.openTelegramLink ? tg.openTelegramLink(u) : window.open(u,'_blank');
+}
+function copyLink(){
+  const t = refLink(), ok = () => { toast('Ссылка скопирована'); haptic('ok'); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, () => toast(t));
+  else { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); ok(); } catch(e) { toast(t); } a.remove(); }
+}
+
+const X = {
+  drawer: openDrawer,
+  dclose: () => $('#drawer').classList.remove('on'),
+  openref: () => {
+    $('#drawer').classList.remove('on');
+    tab = 'ref';
+    document.querySelectorAll('#dock button').forEach(b=>b.classList.toggle('on', b.dataset.t==='ref'));
+    render(); syncRefs();
+  },
+  openhistory: () => {
+    $('#drawer').classList.remove('on');
+    renderHistoryPage();
+    $('#page').classList.add('on');
+  },
+  openstars: () => {
+    $('#drawer').classList.remove('on');
+    goStarsShop('Раздел покупки за звёзды ⭐');
+  },
+  rback: () => $('#page').classList.remove('on'),
+  evt: openEvt,
+  pick: b => pick(+b.dataset.i),
+  ovclose: e => { if (e && e.target && !e.target.closest('[data-x="ovclose"]')) return; $('#ov').classList.remove('on'); },
+  patchnext: () => { $('#ov').classList.remove('on'); openNextUnseenPatch(); },
+  starpay: b => buyWithStars(b.dataset.id)
+};
+$('#app').addEventListener('click', e => {
+  const b = e.target.closest('[data-x]'); if (!b || !X[b.dataset.x]) return;
+  if (b.dataset.x === 'ovclose' && e.target !== b) return;
+  X[b.dataset.x](b);
+});
+
+/* ---------- События интерфейса ---------- */
+$('#dock').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  tab = b.dataset.t; haptic();
+  document.querySelectorAll('#dock button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#view').scrollTop = 0; render();
+  if (tab === 'ref') syncRefs();
+};
+$('#view').onclick = e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'get' && !b.disabled) collect(+b.dataset.i);
+  else if (a === 'upg') upgrade(+b.dataset.i);
+  else if (a === 'sec') selectOrUnlockSector(b.dataset.id);
+  else if (a === 'go' && !b.disabled) startExp(+b.dataset.i);
+  else if (a === 'speed') speedUp();
+  else if (a === 'claim' && !b.disabled) claim(b.dataset.k);
+  else if (a === 'sig' && !b.disabled) daily();
+  else if (a === 'boost') buyBoost();
+  else if (a === 'conv') convert();
+  else if (a === 'afkclaim' && !b.disabled) claimAfkFarm();
+  else if (a === 'invite') invite();
+  else if (a === 'copy') copyLink();
+  else if (a === 'mclaim' && !b.disabled) {
+    const i = +b.dataset.i;
+    if (G.refDone[i] || G.refs.length < MS[i][0]) return;
+    G.refDone[i] = true; G.sparks += MS[i][1]; haptic('ok');
+    toast('+'+MS[i][1]+' ✦'); save(); render();
+  }
+  else if (a === 'starmodal') {
+    const p = STAR_PACKS.find(x => x.id === b.dataset.id);
+    if (p) openStarModal(p);
+  }
+};
+
+/* ---------- Запуск ---------- */
+load(() => {
+  const now = Date.now();
+  const awaySec = Math.max(0, (now - (G.t || now)) / 1000);
+  G.afkPendingSec = Math.min(AFK_MAX_SEC, (G.afkPendingSec || 0) + awaySec);
+
+  const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get('ref') || '';
+  const cleanRef = sp.indexOf('ref_') === 0 ? sp.slice(4) : sp;
+  if (cleanRef && !G.by && cleanRef !== refCode && cleanRef !== uid) {
+    G.by = cleanRef;
+  }
+  dailyReset();
+  if (G.exp && now >= G.exp.end) finishExp();
+  render();
+  syncRefs();
+  setTimeout(openNextUnseenPatch, 250);
+
+  let last = Date.now();
+  setInterval(() => {
+    const n = Date.now(), dt = (n-last)/1000; last = n;
+    tick(dt); dailyReset();
+    if (G.evt === null && n >= G.nextEvt) {
+      G.evt = Math.floor(Math.random()*EVENTS.length);
+      haptic('bad'); toast('Событие: '+EVENTS[G.evt].t);
+    }
+    if (G.exp && n >= G.exp.end) finishExp();
+    else render();
+  }, 1000);
+  setInterval(save, 5000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  window.addEventListener('pagehide', save);
+});
+</script>
+</body>
+</html>
