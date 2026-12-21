@@ -828,13 +828,11 @@ function updateHUD() {
 
 /* ---------- FIRST-LOGIN GUIDED NPC TUTORIAL ---------- */
 const TUT_STEPS = [
-  {tab:null,title:'Добро пожаловать в Бункер №13',text:'Я капитан Рэйес. Это твой личный бункер. Покажу основные помещения. Когда попрошу — нажми подсвеченную кнопку, и мы продолжим.'},
-  {tab:'residents',title:'Твой личный бункер',text:'Отлично. Здесь находятся жители и основные системы убежища. Изучи состояние комплекса и доступные действия. Нажми «Далее», когда осмотришься.'},
-  {tab:'world',title:'Карта секторов',text:'На карте показаны помещения комплекса. Выбери сектор, чтобы посмотреть его состояние и действия. После осмотра нажми «Далее».'},
-  {tab:'cases',title:'Гараж и контейнеры',text:'Здесь открываются автомобильные боксы и пополняется твой автопарк. Посмотри на доступные контейнеры, затем нажми «Далее».'},
-  {tab:'businesses',title:'Бизнес и аукцион',text:'Здесь находятся бизнесы и предложения рынка. Проверяй стоимость и условия перед сделками. Нажми «Далее», чтобы продолжить.'},
-  {tab:'chat',title:'Связь и жители',text:'Через связь можно общаться с другими игроками. У жителей также бывают поручения и полезные предложения. Нажми «Далее».'},
-  {tab:'profile',title:'Профиль и магазин',text:'Здесь отображаются твои данные и магазин. На этом инструктаж окончен. Возвращайся в бункер и начинай развитие!'}
+  {tab:null,title:'Добро пожаловать в Бункер №13',text:'Я капитан Рэйес. Твоя задача — восстановить убежище, обеспечить жителей и открыть новые территории. Покажу четыре главных раздела.'},
+  {tab:'residents',title:'1. Развивай бункер',text:'Это твоя база. Следи за ресурсами, помогай жителям и улучшай важные системы. Начинай с простых действий, которые показывает текущая цель.'},
+  {tab:'missions',title:'2. Выполняй задания',text:'Здесь всегда написано, что делать дальше и какую награду ты получишь. Выполняй цели по порядку — так ты будешь получать опыт и открывать новые возможности.'},
+  {tab:'world',title:'3. Открывай мир',text:'Новые сектора становятся доступны по мере роста уровня. Изучай карту, открывай территории и расширяй возможности своего убежища.'},
+  {tab:'profile',title:'4. Следи за прогрессом',text:'В профиле находятся твой уровень, достижения и статистика. Главная цель — построить самый развитый и самостоятельный бункер. Удачи, командир!'}
 ];
 let tutAwaitingTab=false;
 function tutHighlight(tab){
@@ -1757,5 +1755,112 @@ const _worldInteractBase=worldInteract;worldInteract=function(){const before=wor
 @media(prefers-reduced-motion:no-preference){.b13-season-hero{animation:b13SeasonIn .65s ease both}.b13-tier{animation:b13TierIn .35s ease both}@keyframes b13SeasonIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes b13TierIn{from{opacity:.5;transform:translateY(7px)}to{opacity:1;transform:none}}}
 </style>
 
+
+<style id="b13-simple-navigation">
+#nav{display:flex;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 8px max(8px,env(safe-area-inset-bottom));}
+#nav .b13-main-nav{display:flex!important;flex:1;min-width:0;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #34404d;border-radius:12px;background:#151c25;color:#aebdca;font-size:11px;padding:6px 3px}
+#nav .b13-main-nav .b13-nav-icon{font-size:19px;line-height:1.1}
+#nav .b13-main-nav.active{background:linear-gradient(145deg,#3b3020,#211c15);border-color:#d99b3c;color:#ffd27b;box-shadow:0 0 0 1px #d99b3c22}
+#nav .b13-old-nav{display:none!important}
+#tab-missions{padding-bottom:12px}
+.b13-mission-hero{padding:17px;border:1px solid #426078;border-radius:15px;margin-bottom:12px;background:radial-gradient(ellipse at 100% 0,#25485d,transparent 48%),linear-gradient(145deg,#1b2935,#10161e)}
+.b13-mission-hero .kicker{font-size:9px;letter-spacing:1.7px;color:#8dd8f5;font-weight:900}
+.b13-mission-hero h2{font-size:21px;color:#f2bd5e;margin:6px 0}
+.b13-mission-hero p{font-size:13px;line-height:1.5;color:#c2cfda;margin:0}
+.b13-extra-details{margin:10px 0 14px;border:1px solid #2b3948;border-radius:13px;background:#111821;overflow:hidden}
+.b13-extra-details summary{padding:13px;font-size:13px;font-weight:800;color:#dbe7f0;cursor:pointer;list-style:none}
+.b13-extra-details summary:after{content:'＋';float:right;color:#f0b64d}
+.b13-extra-details[open] summary:after{content:'−'}
+.b13-extra-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0 10px 10px}
+.b13-extra-grid button{font-size:11px;min-height:52px;padding:8px 4px;background:#202b37;color:#dce7f0;border:1px solid #344657}
+.b13-extra-grid button span{display:block;font-size:19px;margin-bottom:3px}
+@media(max-width:370px){#nav .b13-main-nav{font-size:10px}.b13-extra-grid{grid-template-columns:1fr}}
+</style>
+<script id="b13-simple-navigation-script">
+(function(){
+ const nav=document.getElementById('nav'),wrap=document.getElementById('game-wrap');
+ if(!nav||!wrap||document.getElementById('tab-missions'))return;
+ const oldTabs=['residents','world','cases','businesses','chat','profile'];
+ const oldButtons={};
+ oldTabs.forEach(k=>{
+   oldButtons[k]=nav.querySelector('button[data-tab="'+k+'"]');
+   if(oldButtons[k])oldButtons[k].classList.add('b13-old-nav');
+ });
+ const missions=document.createElement('div');
+ missions.id='tab-missions';missions.className='hidden';
+ missions.innerHTML='<section class="b13-mission-hero"><div class="kicker">ТВОЯ ГЛАВНАЯ ЦЕЛЬ</div><h2>Построй лучший бункер</h2><p>Восстанавливай системы, обеспечивай жителей ресурсами, выполняй приказы и открывай новые территории. Не нужно изучать всё сразу — двигайся по заданиям шаг за шагом.</p></section><div class="card"><h3>ТВОЙ ПЛАН РАЗВИТИЯ</h3><p>Выполняй текущую задачу, получай опыт и переходи к следующей. Каждое улучшение приближает тебя к открытию новых разделов.</p></div>';
+ const campaign=document.getElementById('b13-campaign');
+ if(campaign)missions.appendChild(campaign);
+ wrap.appendChild(missions);
+ const home=document.getElementById('tab-residents');
+ if(home){
+   const hero=document.createElement('section');
+   hero.className='b13-mission-hero';
+   hero.innerHTML='<div class="kicker">СЕКТОР 13 • ТВОЁ УБЕЖИЩЕ</div><h2>Выживи. Развивайся. Открывай.</h2><p>Твоя задача — поддерживать бункер, заботиться о жителях и постепенно расширять территорию. Начни с приказа капитана.</p><button type="button" id="b13-open-missions" style="margin-top:12px;background:linear-gradient(135deg,#ffdc83,#d98520);color:#241506">Открыть текущие задания →</button>';
+   home.insertBefore(hero,home.firstChild);
+   const more=document.createElement('details');more.className='b13-extra-details';
+   more.innerHTML='<summary>Дополнительные разделы</summary><div class="b13-extra-grid"><button type="button" data-b13-open="cases"><span>🚘</span>Гараж и боксы</button><button type="button" data-b13-open="businesses"><span>🏪</span>Бизнесы и рынок</button><button type="button" data-b13-open="chat"><span>💬</span>Связь и игроки</button></div>';
+   const firstCard=home.querySelector('.card');
+   if(firstCard)firstCard.parentNode.insertBefore(more,firstCard);else home.appendChild(more);
+ }
+ const mainDefs=[
+  ['residents','⌂','Бункер'],
+  ['missions','✓','Задания'],
+  ['world','◎','Мир'],
+  ['profile','♙','Профиль']
+ ];
+ const buttons=[];
+ mainDefs.forEach(([key,ico,label])=>{
+   const b=document.createElement('button');b.type='button';b.className='b13-main-nav';b.dataset.tab=key;
+   b.innerHTML='<span class="b13-nav-icon" aria-hidden="true">'+ico+'</span><span>'+label+'</span>';
+   nav.insertBefore(b,nav.firstChild);buttons.push(b);
+ });
+ function setActive(key){buttons.forEach(b=>b.classList.toggle('active',b.dataset.tab===key));}
+ function hidePanels(){oldTabs.forEach(k=>document.getElementById('tab-'+k)?.classList.add('hidden'));missions.classList.add('hidden');}
+ function showMain(key){
+   if(key==='missions'){
+     hidePanels();missions.classList.remove('hidden');setActive('missions');
+   }else{
+     const source=oldButtons[key];if(!source)return;
+     source.click();
+     const panel=document.getElementById('tab-'+key);
+     setTimeout(()=>{
+       if(panel&&!panel.classList.contains('hidden')){
+         missions.classList.add('hidden');setActive(key);
+       }
+     },0);
+   }
+ }
+ buttons.forEach(b=>b.addEventListener('click',()=>{
+   const key=b.dataset.tab;
+   if(typeof state!=='undefined'&&typeof TUT_STEPS!=='undefined'){
+     const expected=TUT_STEPS[state.tutIdx]?.tab;
+     if(!state.tutDone&&tutAwaitingTab&&key===expected){
+       if(key==='missions'){tutAwaitingTab=false;tutHighlight(null);document.getElementById('modal-tut')?.classList.remove('hidden');}
+     }
+   }
+   showMain(key);
+ }));
+ document.getElementById('b13-open-missions')?.addEventListener('click',()=>showMain('missions'));
+ home?.querySelectorAll('[data-b13-open]').forEach(b=>b.addEventListener('click',()=>{
+   const key=b.dataset.b13Open,source=oldButtons[key];if(!source)return;
+   source.click();
+   setTimeout(()=>{
+     const panel=document.getElementById('tab-'+key);
+     if(panel&&!panel.classList.contains('hidden'))setActive('residents');
+   },0);
+ }));
+ // The tutorial now targets only the four visible main destinations.
+ document.querySelectorAll('#nav button.b13-main-nav').forEach(b=>{
+   b.addEventListener('click',()=>{
+     const expected=typeof TUT_STEPS!=='undefined'?TUT_STEPS[state.tutIdx]?.tab:null;
+     if(!state.tutDone&&tutAwaitingTab&&b.dataset.tab===expected&&b.dataset.tab==='missions'){
+       tutAwaitingTab=false;tutHighlight(null);document.getElementById('modal-tut')?.classList.remove('hidden');
+     }
+   });
+ });
+ setActive('residents');
+})();
+</script>
 </body>
 </html>
