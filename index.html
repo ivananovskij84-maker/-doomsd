@@ -1502,6 +1502,7 @@ const _worldInteractBase=worldInteract;worldInteract=function(){const before=wor
  if((personalBunker.modules?.generator||1)>1)P.generator=true;
  if((personalBunker.npc?.done||[]).length)P.npc=true;
  if(typeof world!=='undefined'&&(world.discovered||[]).length)P.expedition=true;
+ if((personalBunker.level||1)>=2)P.levelup=true;
  $('modal-tut')?.classList.add('hidden');
  try{localStorage.setItem('b13_tut','1');if(typeof state!=='undefined')state.tutDone=true;}catch(_){}
  const lvl=()=>Number(personalBunker.level||1);
@@ -1513,7 +1514,8 @@ const _worldInteractBase=worldInteract;worldInteract=function(){const before=wor
   {id:'generator',title:'Верни свет в бункер',desc:'Энергоблок — основа убежища. Улучши генератор, чтобы поддерживать остальные системы.',tab:'residents',target:'btn-up-generator',button:'К генератору',reward:'+$2 000 · +20 XP'},
   {id:'supply',title:'Подготовь первые запасы',desc:'Забери накопившиеся продукты производства. Они понадобятся жителям и первой экспедиции.',tab:'residents',target:'btn-collect-production',button:'К снабжению',reward:'+$2 500 · +20 XP'},
   {id:'npc',title:'Получи помощь специалиста',desc:'Открой специалиста в бункере, поговори с ним и выполни его поручение. Команда поможет развивать комплекс.',tab:'residents',target:'npc-grid',button:'К специалистам',reward:'+$3 000 · +25 XP'},
-  {id:'expedition',title:'Открой первую точку на поверхности',desc:'Теперь бункер готов к разведке. Перейди на карту, подойди к ближайшему объекту и исследуй его.',tab:'world',target:'world-interact',button:'На карту',reward:'+$4 000 · +35 XP'}
+  {id:'levelup',title:'Подготовь бункер к выходу',desc:'Набери опыт и подними личный бункер до 2-го уровня. Это откроет доступ к поверхности и новым системам.',tab:'residents',target:'bunker-xp-bar',button:'Развивать бункер',reward:'+$3 500 · +30 XP'},
+  {id:'expedition',title:'Открой первую точку на поверхности',desc:'Бункер готов к разведке. Перейди на карту, подойди к ближайшему объекту и исследуй его.',tab:'world',target:'world-interact',button:'На карту',reward:'+$4 000 · +35 XP'}
  ];
  function doneCount(){return steps.filter(x=>P[x.id]).length}
  function current(){return steps.find(x=>!P[x.id])}
@@ -1568,10 +1570,10 @@ const _worldInteractBase=worldInteract;worldInteract=function(){const before=wor
  }
  function mark(id){
   if(P[id])return;
-  P[id]=true;const rewards={generator:[2000,20],supply:[2500,20],npc:[3000,25],expedition:[4000,35]};
+  P[id]=true;const rewards={generator:[2000,20],supply:[2500,20],npc:[3000,25],levelup:[3500,30],expedition:[4000,35]};
   const [cash,xp]=rewards[id]||[0,0];
   state.cash=(Number(state.cash)||0)+cash;addXP(xp);saveLocal();savePersonalBunker();updateHUD?.();
-  const names={generator:'Энергоблок восстановлен',supply:'Запасы подготовлены',npc:'Специалист выполнил поручение',expedition:'Первая точка исследована'};
+  const names={generator:'Энергоблок восстановлен',supply:'Запасы подготовлены',npc:'Специалист выполнил поручение',levelup:'Бункер достиг 2-го уровня',expedition:'Первая точка исследована'};
   notify(names[id]+' · награда получена');updatePanel();unlocks();
   if(id==='expedition'&&!P.bonus){P.bonus=true;savePersonalBunker();notify('ПЕРВЫЙ ЭТАП ПРОЙДЕН · СЛЕДУЮЩАЯ ГЛАВА ОТКРЫТА');}
  }
@@ -1613,6 +1615,8 @@ const _worldInteractBase=worldInteract;worldInteract=function(){const before=wor
   notify('ПЕРВЫЙ ПРИКАЗ: ВЕРНИ СВЕТ В БУНКЕР');
  });
  ensurePanel();unlocks();
+ // The surface is locked until level 2; detect level-ups even when XP comes from other activities.
+ let lastLevel=lvl();setInterval(()=>{const now=lvl();if(now>lastLevel){lastLevel=now;if(now>=2)mark('levelup');}updatePanel();unlocks();},1800);
  window.B13Story={refresh:()=>{ensurePanel();unlocks();},mark};
  const renderNow=window.renderPersonalBunker;
  if(typeof renderNow==='function'&&!renderNow.__b13StoryRefresh){
