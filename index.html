@@ -1939,5 +1939,158 @@ const _worldInteractBase=worldInteract;worldInteract=function(){const before=wor
  setActive('residents');
 })();
 </script>
+
+<style id="b13-doomsday-strategy-style">
+#b13-strategy{display:grid;gap:11px;margin-bottom:14px}
+.b13s-top{background:radial-gradient(ellipse at 92% 0%,#25465a 0%,#14212c 48%,#101820 100%);border:1px solid #35536a}
+.b13s-kicker{font-size:9px;letter-spacing:1.6px;color:#75c8e9;font-weight:900}
+.b13s-title{font-size:21px;font-weight:950;letter-spacing:.4px;margin:4px 0}
+.b13s-sub{font-size:11px;line-height:1.45;color:#aabac7}
+.b13s-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.b13s-stat{background:#09131c;border:1px solid #2a4355;border-radius:9px;padding:8px 5px;text-align:center;min-width:0}
+.b13s-stat b{display:block;color:#f4c66b;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b13s-stat small{display:block;color:#8da4b6;font-size:8px;text-transform:uppercase;letter-spacing:.5px}
+.b13s-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.b13s-tabs button{padding:10px 4px;background:#172431;border:1px solid #344d60;color:#a9bdcd;border-radius:9px;font-size:10px;font-weight:900}
+.b13s-tabs button.active{background:linear-gradient(140deg,#28516a,#183346);border-color:#65b5d8;color:#effaff;box-shadow:0 0 16px #2c83ad33}
+.b13s-panel{display:none}.b13s-panel.active{display:grid;gap:10px}
+.b13s-mission{background:linear-gradient(110deg,#302715,#171e25 65%);border:1px solid #8a6935;border-radius:12px;padding:12px}
+.b13s-mission small{color:#e5ba68;font-size:9px;font-weight:900;letter-spacing:1px}
+.b13s-mission b{display:block;font-size:14px;margin:4px 0}
+.b13s-mission p{font-size:11px;color:#c0cbd3;margin:0 0 8px;line-height:1.4}
+.b13s-progress{height:6px;background:#35404a;border-radius:9px;overflow:hidden}.b13s-progress i{display:block;height:100%;background:linear-gradient(90deg,#d9a64d,#6bd3a0)}
+.b13s-map{position:relative;overflow:hidden;border:1px solid #35546a;border-radius:13px;background:#08121a;box-shadow:0 12px 30px #0008}
+.b13s-map canvas{display:block;width:100%;height:auto;touch-action:pan-y}
+.b13s-maphead{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;background:#101d28;border-bottom:1px solid #2b4355}
+.b13s-maphead b{font-size:11px;letter-spacing:.7px}.b13s-maphead span{font-size:9px;color:#91a9ba}
+.b13s-legend{display:flex;gap:10px;flex-wrap:wrap;padding:7px 10px;color:#94a9b8;font-size:9px;background:#0d1720}
+.b13s-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+.b13s-controls{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.b13s-pad{display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,34px);gap:4px;justify-content:center}
+.b13s-pad button{padding:3px;background:#192a38;border:1px solid #405c70;border-radius:8px;color:#e5f4ff;font-size:13px;touch-action:none}
+.b13s-pad button:nth-child(1){grid-column:2}.b13s-pad button:nth-child(2){grid-column:1;grid-row:2}.b13s-pad button:nth-child(3){grid-column:2;grid-row:2}.b13s-pad button:nth-child(4){grid-column:3;grid-row:2}
+.b13s-action{background:linear-gradient(130deg,#286184,#17364c)!important;border:1px solid #68b7dd!important;color:#f0faff!important;font-weight:900;min-height:44px}
+.b13s-locations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.b13s-node{display:flex;gap:8px;align-items:center;text-align:left;background:#101c26;border:1px solid #2c4354;border-radius:10px;padding:9px;color:#e4edf4;min-width:0}
+.b13s-node:disabled{opacity:.42}
+.b13s-node .ico{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;background:#20384a;border-radius:8px;font-size:15px}
+.b13s-node b{display:block;font-size:10px}.b13s-node small{display:block;color:#8da3b4;font-size:9px;margin-top:2px}
+.b13s-craftgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.b13s-item{background:linear-gradient(145deg,#17232e,#10171f);border:1px solid #304658;border-radius:11px;padding:11px;min-width:0}
+.b13s-item .bigico{font-size:23px}.b13s-item b{display:block;font-size:12px;margin:3px 0}.b13s-item p{font-size:10px;line-height:1.35;color:#9eb0bd;min-height:28px;margin:0 0 8px}
+.b13s-item button{width:100%;padding:8px 5px;font-size:10px}
+.b13s-cost{font-size:9px;color:#d4b36e;margin-bottom:7px}
+.b13s-sectiontitle{display:flex;justify-content:space-between;align-items:center;gap:8px}.b13s-sectiontitle h3{font-size:14px;margin:0}.b13s-sectiontitle span{font-size:9px;color:#8da5b7}
+.b13s-tech{display:flex;gap:10px;align-items:center;background:#111d27;border:1px solid #304657;border-radius:11px;padding:10px}
+.b13s-tech .ico{font-size:23px;width:34px;text-align:center}.b13s-tech b{display:block;font-size:11px}.b13s-tech small{display:block;color:#91a5b4;font-size:9px;margin:3px 0}
+.b13s-tech button{margin-left:auto;white-space:nowrap;padding:8px;font-size:10px}
+.b13s-lock{opacity:.5;filter:saturate(.4)}
+.b13s-log{display:grid;gap:5px;max-height:100px;overflow:auto}
+.b13s-log div{font-size:10px;color:#a9bac6;padding:7px 8px;background:#0d1720;border-left:2px solid #5b9bbd;border-radius:5px}
+@media(max-width:390px){.b13s-stats{grid-template-columns:repeat(2,1fr)}.b13s-locations,.b13s-craftgrid{grid-template-columns:1fr 1fr}.b13s-pad{grid-template-columns:repeat(3,34px)}}
+</style>
+<script id="b13-doomsday-strategy">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const root=$('tab-world');
+if(!root||!$('nav'))return;
+const storeKey='b13_strategy_v1_'+(typeof USER_ID!=='undefined'?USER_ID:'guest');
+let S={components:0,electronics:0,research:0,radar:0,radio:0,workshop:1,chapter:0,log:[]};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(storeKey)||'{}'));}catch(e){}
+const persist=()=>{try{localStorage.setItem(storeKey,JSON.stringify(S));}catch(e){}try{if(typeof savePersonalBunker==='function'){personalBunker.strategy=S;savePersonalBunker();}}catch(e){}};
+try{if(personalBunker.strategy){S=Object.assign(S,personalBunker.strategy);}}catch(e){}
+const html=[
+'<section id="b13-strategy">',
+'<div class="card b13s-top"><div class="b13s-kicker">SECTOR 13 • COMMAND NETWORK</div><div class="b13s-title">ВОЗВРАЩЕНИЕ НА ПОВЕРХНОСТЬ</div><div class="b13s-sub">Разведывай заражённые районы, возвращай ресурсы, запускай производство и восстанавливай сеть аванпостов. Каждое открытие приближает сектор к восстановлению.</div>',
+'<div class="b13s-stats"><div class="b13s-stat"><b id="b13s-cash">0</b><small>Кредиты</small></div><div class="b13s-stat"><b id="b13s-iron">0</b><small>Металл</small></div><div class="b13s-stat"><b id="b13s-comp">0</b><small>Компоненты</small></div><div class="b13s-stat"><b id="b13s-tech">0</b><small>Исследования</small></div></div></div>',
+'<div class="b13s-mission" id="b13s-mission"><small>ГЛАВНАЯ ОПЕРАЦИЯ • ГЛАВА 1</small><b id="b13s-mission-title">Вернуть связь с сектором</b><p id="b13s-mission-desc">Открой радиостанцию, собери компоненты и восстанови передатчик.</p><div class="b13s-progress"><i id="b13s-mission-progress" style="width:0%"></i></div></div>',
+'<div class="b13s-tabs"><button class="active" data-b13s-tab="map">КАРТА МИРА</button><button data-b13s-tab="factory">ПРОИЗВОДСТВО</button><button data-b13s-tab="tech">ТЕХНОЛОГИИ</button></div>',
+'<div class="b13s-panel active" data-b13s-panel="map">',
+'<div class="b13s-map"><div class="b13s-maphead"><b>ТАКТИЧЕСКАЯ КАРТА • СЕКТОР 13</b><span id="b13s-zone">ЗОНА НЕИЗВЕСТНА</span></div><canvas id="b13s-canvas" width="900" height="570"></canvas><div class="b13s-legend"><span><i style="background:#5ad8a1"></i>Изучено</span><span><i style="background:#e8bd62"></i>Объект</span><span><i style="background:#72bfe9"></i>Вы</span><span>◼ Туман войны</span></div></div>',
+'<div class="b13s-controls"><div class="b13s-pad"><button data-b13s-move="up">▲</button><button data-b13s-move="left">◀</button><button data-b13s-move="down">▼</button><button data-b13s-move="right">▶</button></div><button class="b13s-action" id="b13s-interact">ИССЛЕДОВАТЬ</button><button class="sec" id="b13s-run">БЕГ: ВЫКЛ.</button></div>',
+'<div class="b13s-sectiontitle"><h3>ОБЪЕКТЫ В СЕКТОРЕ</h3><span id="b13s-discoveries">0 / 8 изучено</span></div><div class="b13s-locations" id="b13s-locations"></div>',
+'</div>',
+'<div class="b13s-panel" data-b13s-panel="factory">',
+'<div class="b13s-sectiontitle"><h3>ПРОИЗВОДСТВЕННЫЙ ЦЕХ</h3><span>СЫРЬЁ → ДЕТАЛИ → МОДУЛИ</span></div>',
+'<div class="b13s-craftgrid">',
+'<div class="b13s-item"><div class="bigico">⚙️</div><b>Механические компоненты</b><p>Базовые детали для ремонта оборудования и строительства.</p><div class="b13s-cost">25 металла · 250 кредитов</div><button class="ok" id="b13s-craft-comp">СОБРАТЬ ×1</button></div>',
+'<div class="b13s-item"><div class="bigico">▣</div><b>Электронный модуль</b><p>Нужен для радиосвязи, радара и продвинутых систем.</p><div class="b13s-cost">2 компонента · 20 металла · 500 кредитов</div><button class="ok" id="b13s-craft-elect">СОБРАТЬ ×1</button></div>',
+'<div class="b13s-item"><div class="bigico">⌂</div><b>Радиопередатчик</b><p>Восстанавливает связь с отдалёнными аванпостами.</p><div class="b13s-cost">3 электронных модуля · 5 компонентов · 2 000 кредитов</div><button class="ok" id="b13s-build-radio">ПОСТРОИТЬ</button></div>',
+'<div class="b13s-item"><div class="bigico">⌖</div><b>Станция разведки</b><p>Увеличивает радиус обзора карты и открывает скрытые точки.</p><div class="b13s-cost">2 электронных модуля · 3 компонента · 1 500 кредитов</div><button class="ok" id="b13s-build-radar">ПОСТРОИТЬ</button></div>',
+'</div><div class="b13s-sectiontitle"><h3>ИНФРАСТРУКТУРА</h3><span id="b13s-buildings">Радио: 0 • Радар: 0</span></div><div class="b13s-sub">Улучшения сохраняются в профиле. Постройки открывают новые возможности, а не просто дают декоративный уровень.</div>',
+'</div>',
+'<div class="b13s-panel" data-b13s-panel="tech">',
+'<div class="b13s-sectiontitle"><h3>ДЕРЕВО ТЕХНОЛОГИЙ</h3><span>ИССЛЕДОВАТЕЛЬСКИЙ ОТДЕЛ</span></div>',
+'<div class="b13s-tech"><div class="ico">🧭</div><div><b>Картография</b><small>Расширяет радиус разведки и показывает больше объектов на карте.</small><small>Стоимость: 1 исследование</small></div><button class="ok" id="b13s-tech-map">ИЗУЧИТЬ</button></div>',
+'<div class="b13s-tech"><div class="ico">⚡</div><div><b>Энергоэффективность</b><small>Усиливает генератор и производственные модули личного бункера.</small><small>Стоимость: 2 исследования</small></div><button class="ok" id="b13s-tech-power">ИЗУЧИТЬ</button></div>',
+'<div class="b13s-tech"><div class="ico">📡</div><div><b>Дальняя связь</b><small>Открывает следующую главу операции и новые задания разведки.</small><small>Стоимость: 3 исследования + радиопередатчик</small></div><button class="ok" id="b13s-tech-radio">ИЗУЧИТЬ</button></div>',
+'<div class="b13s-sub" id="b13s-tech-status">Исследования получаются за открытие важных объектов и выполнение операций.</div></div>',
+'<div class="card"><div class="b13s-sectiontitle"><h3>ЖУРНАЛ ОПЕРАЦИИ</h3><span>ПОСЛЕДНИЕ СОБЫТИЯ</span></div><div class="b13s-log" id="b13s-log"></div></div>',
+'</section>'
+].join('');
+const old=root.querySelector('.bmap-shell');
+if(!$('b13-strategy')){const holder=document.createElement('div');holder.innerHTML=html;root.insertBefore(holder.firstElementChild,root.firstChild);}
+const styleText='';
+function log(msg){S.log=Array.isArray(S.log)?S.log:[];S.log.unshift(new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' • '+msg);S.log=S.log.slice(0,12);persist();renderLog();}
+function renderLog(){const el=$('b13s-log');if(el)el.innerHTML=(S.log||[]).map(x=>'<div>'+String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</div>').join('')||'<div>Система ожидает первого приказа.</div>';}
+function val(k){return Number(state[k]||0);}
+function can(cash,iron,comp,elect){return val('cash')>=cash&&val('iron')>=iron&&S.components>=comp&&S.electronics>=elect;}
+function spend(cash,iron,comp,elect){if(!can(cash,iron,comp,elect)){if(typeof toast==='function')toast('Недостаточно ресурсов для операции');return false;}state.cash-=cash;state.iron-=iron;S.components-=comp;S.electronics-=elect;saveLocal();persist();updateHUD();render();return true;}
+function rewardResearch(n){S.research+=n;persist();}
+function discovered(id){return Array.isArray(world.discovered)&&world.discovered.includes(id);}
+function stage(){if(S.chapter===0){return {title:'Восстанови связь с сектором',desc:'Исследуй радиостанцию, собери детали и построй радиопередатчик.',p:(discovered('radio')?35:0)+(S.components>=5?20:0)+(S.radio>0?45:0),done:discovered('radio')&&S.radio>0};}if(S.chapter===1){return {title:'Верни энергию аванпосту',desc:'Исследуй электростанцию и построй станцию разведки.',p:(discovered('plant')?45:0)+(S.radar>0?55:0),done:discovered('plant')&&S.radar>0};}return {title:'Расширь сеть аванпостов',desc:'Изучи технологии картографии и дальней связи, затем исследуй новые объекты сектора.',p:Math.min(100,(S.research>=4?40:0)+(S.radio>0?20:0)+(S.radar>0?20:0)+(world.discovered.length>=5?20:0)),done:false};}
+function updateMission(){const q=stage();$('b13s-mission-title').textContent=q.title;$('b13s-mission-desc').textContent=q.desc;$('b13s-mission-progress').style.width=Math.min(100,q.p)+'%';$('b13s-mission').querySelector('small').textContent='ГЛАВНАЯ ОПЕРАЦИЯ • ГЛАВА '+(S.chapter+1);if(q.done&&S.chapter<2){S.chapter++;rewardResearch(1);state.cash+=2500;saveLocal();persist();log('Операция завершена: '+q.title+' • +1 исследование и 2 500 кредитов');if(typeof toast==='function')toast('ГЛАВА ПРОЙДЕНА • НОВАЯ ОПЕРАЦИЯ ДОСТУПНА');}}
+function fmt(n){return Math.floor(Number(n)||0).toLocaleString('ru-RU');}
+function renderStats(){$('b13s-cash').textContent=fmt(val('cash'));$('b13s-iron').textContent=fmt(val('iron'));$('b13s-comp').textContent=fmt(S.components);$('b13s-tech').textContent=fmt(S.research);$('b13s-buildings').textContent='Радио: '+S.radio+' • Радар: '+S.radar;$('b13s-discoveries').textContent=world.discovered.length+' / 8 изучено';}
+function icon(p){return ({radio:'📡',plant:'⚡',scrap:'⚙️',clinic:'✚',green:'🌱',bridge:'🌉',post:'⌖',lab:'🔬'})[p.kind]||'⌖';}
+function renderNodes(){const el=$('b13s-locations');if(!el)return;el.innerHTML=WORLD_PLACES.map(p=>{const seen=discovered(p.id),near=visible(p);return '<button class="b13s-node" data-b13s-node="'+p.id+'" '+(!near&&!seen?'disabled':'')+'><span class="ico">'+(seen?'✓':near?icon(p):'◼')+'</span><span><b>'+(seen?p.name:near?p.name:'Неизвестный объект')+'</b><small>'+(seen?'Ресурсы собраны':near?p.sub:'Нужна разведка')+'</small></span></button>';}).join('');el.querySelectorAll('[data-b13s-node]').forEach(b=>b.onclick=()=>{const p=WORLD_PLACES.find(x=>x.id===b.dataset.b13sNode);if(!p)return;world.x=Math.max(20,Math.min(880,p.x+(p.x<450?28:-28)));world.y=Math.max(20,Math.min(550,p.y+26));draw();});}
+const canvas=$('b13s-canvas'),ctx=canvas.getContext('2d');const keys={};let last=0,raf=0,near=null;
+function radius(){return 115+(S.radar*65)+(S.mapTech?90:0);}
+function visible(p){return discovered(p.id)||Math.hypot(p.x-world.x,p.y-world.y)<radius();}
+function draw(){if(!ctx)return;const w=900,h=570;ctx.clearRect(0,0,w,h);ctx.fillStyle='#243b32';ctx.fillRect(0,0,w,h);
+for(let y=0;y<h;y+=38)for(let x=0;x<w;x+=38){const n=(x*17+y*11)%13;ctx.fillStyle=n<4?'#294638':n<8?'#304d3c':'#263f34';ctx.fillRect(x+1,y+1,36,36);}
+ctx.strokeStyle='#665f4b';ctx.lineWidth=35;ctx.beginPath();ctx.moveTo(-20,285);ctx.bezierCurveTo(230,235,380,355,570,275);ctx.bezierCurveTo(710,220,780,280,930,205);ctx.stroke();ctx.strokeStyle='#b8aa7a';ctx.lineWidth=2;ctx.setLineDash([12,12]);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle='#17475a';ctx.beginPath();ctx.moveTo(0,120);ctx.bezierCurveTo(200,155,240,230,380,215);ctx.bezierCurveTo(540,195,610,115,900,145);ctx.lineTo(900,178);ctx.bezierCurveTo(610,150,540,230,380,245);ctx.bezierCurveTo(240,260,200,185,0,150);ctx.fill();
+for(let i=0;i<78;i++){const x=(i*137+47)%890,y=(i*83+31)%550;if(Math.hypot(x-world.x,y-world.y)>20){ctx.fillStyle='#142d24';ctx.beginPath();ctx.arc(x,y,8+(i%5),0,Math.PI*2);ctx.fill();ctx.fillStyle='#456b4a';ctx.beginPath();ctx.arc(x-2,y-3,5,0,Math.PI*2);ctx.fill();}}
+const buildings=[{x:130,y:100,w:70,h:52,t:'СЕКТОР 13'},{x:590,y:45,w:76,h:55,t:'ЭНЕРГО'},{x:730,y:450,w:85,h:58,t:'АВТО'},{x:215,y:455,w:75,h:54,t:'МЕД'},{x:430,y:15,w:78,h:42,t:'ФЕРМА'},{x:35,y:235,w:68,h:48,t:'МОСТ'},{x:815,y:235,w:60,h:50,t:'ПОСТ'},{x:425,y:500,w:90,h:50,t:'ЛАБ'}];
+buildings.forEach(b=>{ctx.fillStyle='#101a22';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeStyle='#8195a3';ctx.lineWidth=2;ctx.strokeRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#d2dce4';ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillText(b.t,b.x+b.w/2,b.y+b.h/2+3);});
+WORLD_PLACES.forEach(p=>{if(!visible(p))return;const done=discovered(p.id);ctx.fillStyle=done?'#5ad8a1':'#e8bd62';ctx.beginPath();ctx.arc(p.x,p.y,done?8:11,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#101820';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(done?p.name:'?',p.x,p.y-17);});
+WORLD_NPCS.forEach(p=>{if(Math.hypot(p.x-world.x,p.y-world.y)>radius()+40)return;ctx.fillStyle='#18364a';ctx.beginPath();ctx.arc(p.x,p.y,12,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#76c8f2';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#e9f4ff';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(p.name.split(' ')[0],p.x,p.y+25);});
+const grd=ctx.createRadialGradient(world.x,world.y,35,world.x,world.y,radius());grd.addColorStop(0,'rgba(0,0,0,0)');grd.addColorStop(1,'rgba(0,0,0,.68)');ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);
+for(let y=0;y<h;y+=22)for(let x=0;x<w;x+=22){if(Math.hypot(x-world.x,y-world.y)>radius()+15){ctx.fillStyle='rgba(3,9,15,.88)';ctx.fillRect(x,y,22,22);}}
+ctx.shadowColor='#69c7f5';ctx.shadowBlur=18;ctx.fillStyle='#eafaff';ctx.beginPath();ctx.arc(world.x,world.y,9,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#2a9ed6';ctx.lineWidth=4;ctx.stroke();
+near=[...WORLD_NPCS,...WORLD_PLACES].sort((a,b)=>Math.hypot(a.x-world.x,a.y-world.y)-Math.hypot(b.x-world.x,b.y-world.y))[0];if(near&&Math.hypot(near.x-world.x,near.y-world.y)>42)near=null;
+$('b13s-zone').textContent=world.x<300?'ЗАПАДНЫЙ СЕКТОР':world.x>650?'ВОСТОЧНЫЙ СЕКТОР':world.y<180?'СЕВЕРНАЯ ДОЛИНА':world.y>400?'ЮЖНЫЙ РАЙОН':'ПРИГОРОД СЕКТОРА 13';
+$('b13s-interact').textContent=near?'ВЗАИМОДЕЙСТВОВАТЬ • '+near.name.toUpperCase():'ИССЛЕДОВАТЬ РАЙОН';
+}
+function loop(ts){const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);if(dx||dy){const n=Math.hypot(dx,dy),sp=keys.run?185:112;world.x=Math.max(18,Math.min(882,world.x+dx/n*sp*dt));world.y=Math.max(18,Math.min(552,world.y+dy/n*sp*dt));}draw();raf=requestAnimationFrame(loop);}
+function interact(){if(!near){if(typeof toast==='function')toast('Подойди ближе к объекту на карте');return;}if(WORLD_NPCS.includes(near)){if(typeof openWorldNPC==='function')openWorldNPC(near);return;}const p=near;if(discovered(p.id)){if(typeof toast==='function')toast('Объект уже исследован');return;}worldNear=p;if(typeof worldInteract==='function')worldInteract();const loot={radio:[0,0,1],plant:[0,25,0],scrap:[0,35,1],clinic:[0,0,1],green:[0,0,0],bridge:[0,20,1],post:[0,25,0],lab:[0,15,2]}[p.id]||[0,0,0];state.iron=val('iron')+loot[1];S.components+=loot[2];if(p.id==='radio'||p.id==='lab')rewardResearch(1);world.xp+=35;saveWorld();saveLocal();persist();updateHUD();render();log('Разведан объект «'+p.name+'»: получены материалы операции.');if(typeof toast==='function')toast('РАЗВЕДКА ЗАВЕРШЕНА • ДОБЫЧА ПОЛУЧЕНА');}
+function render(){renderStats();renderNodes();renderLog();updateMission();$('b13s-tech-status').textContent='Картография: '+(S.mapTech?'изучена':'не изучена')+' • Энергоэффективность: '+(S.powerTech?'изучена':'не изучена')+' • Дальняя связь: '+(S.radioTech?'изучена':'не изучена');}
+function bindHold(){document.querySelectorAll('[data-b13s-move]').forEach(b=>{const d=b.dataset.b13sMove;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[d]=true;b.setPointerCapture?.(e.pointerId)});['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[d]=false));});}
+document.querySelectorAll('[data-b13s-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-b13s-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-b13s-panel]').forEach(x=>x.classList.toggle('active',x.dataset.b13sPanel===b.dataset.b13sTab));});
+$('b13s-run').onclick=()=>{keys.run=!keys.run;$('b13s-run').textContent='БЕГ: '+(keys.run?'ВКЛ.':'ВЫКЛ.');};
+$('b13s-interact').onclick=interact;
+canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*900,y=(e.clientY-r.top)/r.height*570;const p=[...WORLD_PLACES,...WORLD_NPCS].sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(p&&Math.hypot(p.x-x,p.y-y)<80){world.x=Math.max(18,Math.min(882,p.x+(p.x<450?30:-30)));world.y=Math.max(18,Math.min(552,p.y+28));}});
+bindHold();
+window.addEventListener('keydown',e=>{const m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key]&&$('tab-world')&&!$('tab-world').classList.contains('hidden')){keys[m[e.key]]=true;e.preventDefault();}});
+window.addEventListener('keyup',e=>{const m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])keys[m[e.key]]=false;});
+$('b13s-craft-comp').onclick=()=>{if(!spend(250,25,0,0))return;S.components++;persist();log('Собраны механические компоненты.');render();};
+$('b13s-craft-elect').onclick=()=>{if(!spend(500,20,2,0))return;S.electronics++;persist();log('Собран электронный модуль.');render();};
+$('b13s-build-radio').onclick=()=>{if(S.radio){toast('Радиопередатчик уже построен');return;}if(!spend(2000,0,5,3))return;S.radio=1;persist();log('Радиопередатчик восстановлен. Связь с сектором возвращена.');render();};
+$('b13s-build-radar').onclick=()=>{if(S.radar){toast('Станция разведки уже построена');return;}if(!spend(1500,0,3,2))return;S.radar=1;persist();log('Станция разведки активирована. Радиус обзора увеличен.');render();};
+$('b13s-tech-map').onclick=()=>{if(S.mapTech){toast('Технология уже изучена');return;}if(S.research<1){toast('Нужно 1 исследование');return;}S.research--;S.mapTech=true;persist();log('Изучена картография. Туман войны отступил.');render();};
+$('b13s-tech-power').onclick=()=>{if(S.powerTech){toast('Технология уже изучена');return;}if(S.research<2){toast('Нужно 2 исследования');return;}S.research-=2;S.powerTech=true;try{personalBunker.modules.generator++;savePersonalBunker();renderPersonalBunker();}catch(e){}persist();log('Изучена энергоэффективность. Генератор улучшен.');render();};
+$('b13s-tech-radio').onclick=()=>{if(S.radioTech){toast('Технология уже изучена');return;}if(S.research<3||!S.radio){toast('Нужно 3 исследования и построенный радиопередатчик');return;}S.research-=3;S.radioTech=true;persist();log('Открыта дальняя связь. Следующая глава операции доступна.');render();};
+const oldInteract=window.worldInteract;
+if(typeof oldInteract==='function'&&!oldInteract.__b13sWrapped){const wrapped=function(){return oldInteract.apply(this,arguments);};wrapped.__b13sWrapped=true;window.worldInteract=wrapped;}
+const nav=$('#nav');if(nav){const worldBtn=nav.querySelector('[data-tab="world"]');if(worldBtn){worldBtn.addEventListener('click',()=>{setTimeout(()=>{if(!raf){last=0;raf=requestAnimationFrame(loop);}draw();},80);});}}
+render();draw();renderLog();
+const obs=new MutationObserver(()=>{if(!$('tab-world')?.classList.contains('hidden')){if(!raf){last=0;raf=requestAnimationFrame(loop);}}else if(raf){cancelAnimationFrame(raf);raf=0;Object.keys(keys).forEach(k=>keys[k]=false);}});
+obs.observe(root,{attributes:true,attributeFilter:['class']});
+if(!S.log.length)log('Операция «Возвращение» активирована. Разведай радиостанцию на северо-западе.');
+})();
+</script>
+
 </body>
 </html>
