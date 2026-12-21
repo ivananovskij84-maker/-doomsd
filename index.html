@@ -1495,104 +1495,131 @@ const _worldInteractBase=worldInteract;worldInteract=function(){const before=wor
 (function(){
  const KEY='b13_onboarding_v2_'+(typeof USER_ID!=='undefined'?USER_ID:'guest');
  const $=id=>document.getElementById(id);
- const oldTut=$('modal-tut'); if(oldTut)oldTut.classList.add('hidden');
- try{localStorage.setItem('b13_tut','1');if(typeof state!=='undefined')state.tutDone=true;}catch(e){}
- const P=(personalBunker.progression ||= {generator:false,case:false,npc:false,bonus:false});
- P.generator=!!P.generator;P.case=!!P.case;P.npc=!!P.npc;P.bonus=!!P.bonus;
- function lvl(){return Number(personalBunker.level||1)}
- function notify(t){const el=$('b13-unlock-toast');if(!el)return;el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800)}
- function addCampaignXP(n){personalBunker.xp=(personalBunker.xp||0)+n;const need=lvl()*100;while(personalBunker.xp>=need){personalBunker.xp-=need;personalBunker.level++;notify('НОВЫЙ УРОВЕНЬ БУНКЕРА: '+personalBunker.level); }savePersonalBunker();renderPersonalBunker();}
- function tasks(){
-  return [
-   {id:'generator',title:'Запусти энергоблок',desc:'Улучши генератор в разделе «Бункер». Это даст XP и подготовит убежище.',done:P.generator,tab:'residents',button:'К генератору'},
-   {id:'case',title:'Открой первый контейнер',desc:'Перейди в «Боксы» и открой любой контейнер. Машина попадёт в гараж.',done:P.case,tab:'cases',button:'К контейнерам'},
-   {id:'npc',title:'Заручиcь поддержкой специалиста',desc:'В бункере открой карточку NPC, возьми поручение и выполни его.',done:P.npc,tab:'residents',button:'К специалистам'}
-  ];
- }
+ const P=(personalBunker.progression ||= {});
+ for(const k of ['generator','supply','npc','expedition','bonus'])P[k]=!!P[k];
+ // Migrate completed milestones from the previous onboarding without resetting player progress.
+ if(P.case)P.case=false;
+ if((personalBunker.modules?.generator||1)>1)P.generator=true;
+ if((personalBunker.npc?.done||[]).length)P.npc=true;
+ if(typeof world!=='undefined'&&(world.discovered||[]).length)P.expedition=true;
+ $('modal-tut')?.classList.add('hidden');
+ try{localStorage.setItem('b13_tut','1');if(typeof state!=='undefined')state.tutDone=true;}catch(_){}
+ const lvl=()=>Number(personalBunker.level||1);
+ let toastTimer;
+ function notify(t){const el=$('b13-unlock-toast');if(!el)return;el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
+ function save(){savePersonalBunker();if(typeof saveLocal==='function')saveLocal();}
+ function addXP(n){personalBunker.xp=(Number(personalBunker.xp)||0)+n;const need=lvl()*100;while(personalBunker.xp>=need){personalBunker.xp-=need;personalBunker.level++;notify('НОВЫЙ УРОВЕНЬ БУНКЕРА · '+personalBunker.level);}save();window.renderPersonalBunker?.();}
+ const steps=[
+  {id:'generator',title:'Верни свет в бункер',desc:'Энергоблок — основа убежища. Улучши генератор, чтобы поддерживать остальные системы.',tab:'residents',target:'btn-up-generator',button:'К генератору',reward:'+$2 000 · +20 XP'},
+  {id:'supply',title:'Подготовь первые запасы',desc:'Забери накопившиеся продукты производства. Они понадобятся жителям и первой экспедиции.',tab:'residents',target:'btn-collect-production',button:'К снабжению',reward:'+$2 500 · +20 XP'},
+  {id:'npc',title:'Получи помощь специалиста',desc:'Открой специалиста в бункере, поговори с ним и выполни его поручение. Команда поможет развивать комплекс.',tab:'residents',target:'npc-grid',button:'К специалистам',reward:'+$3 000 · +25 XP'},
+  {id:'expedition',title:'Открой первую точку на поверхности',desc:'Теперь бункер готов к разведке. Перейди на карту, подойди к ближайшему объекту и исследуй его.',tab:'world',target:'world-interact',button:'На карту',reward:'+$4 000 · +35 XP'}
+ ];
+ function doneCount(){return steps.filter(x=>P[x.id]).length}
+ function current(){return steps.find(x=>!P[x.id])}
  function ensurePanel(){
-  const root=$('tab-residents');if(!root||$('b13-campaign'))return;
-  const box=document.createElement('section');box.id='b13-campaign';
-  root.insertBefore(box,root.firstChild);
+  const root=$('tab-residents');if(!root)return;
+  let box=$('b13-campaign');
+  if(!box){box=document.createElement('section');box.id='b13-campaign';root.insertBefore(box,root.firstChild);}
   updatePanel();
+ }
+ function go(step){
+  if(!step)return;
+  const btn=document.querySelector('#nav button[data-tab="'+step.tab+'"]');
+  btn?.click();
+  setTimeout(()=>{
+   const target=$(step.target);
+   target?.scrollIntoView({behavior:'smooth',block:'center'});
+   if(target){target.classList.add('b13-pulse-target');setTimeout(()=>target.classList.remove('b13-pulse-target'),1800);}
+  },180);
  }
  function updatePanel(){
   const box=$('b13-campaign');if(!box)return;
-  const all=tasks(),complete=all.filter(x=>x.done).length;
-  let current=all.find(x=>!x.done);
-  if(!current && !P.bonus){
-    P.bonus=true;addCampaignXP(35);state.cash+=5000;saveLocal();savePersonalBunker();
-    notify('ПЕРВАЯ ГЛАВА ПРОЙДЕНА · +5 000$ · +35 XP');
-  }
-  const chapterDone=all.every(x=>x.done);
-  box.innerHTML=`<div class="b13-kicker">ГЛАВНАЯ ЛИНИЯ · ГЛАВА 1</div>
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Восстановить бункер</h2><span class="badge ${chapterDone?'green':'amber'}">${chapterDone?'ГЛАВА ПРОЙДЕНА':complete+'/3'}</span></div>
-   <p>Это твоя главная цель. Выполняй приказы по порядку — за каждый шаг получаешь опыт, а за всю главу дополнительную награду.</p>
-   ${all.map((t,i)=>`<div class="b13-goal ${t.done?'done':''}"><span class="b13-num">${t.done?'✓':i+1}</span><div><b>${t.title}</b><small>${t.done?'Выполнено':t.desc}</small></div><button data-b13-go="${t.id}" ${t.done?'disabled':''}>${t.done?'Готово':t.button}</button></div>`).join('')}
-   <div class="b13-reward">${chapterDone?'✓ Награда главы получена. Следующая цель: исследовать карту и открыть новые сектора.':'Награда главы: 5 000$ + 35 XP · Дополнительно за действия выдаётся обычный игровой опыт.'}</div>`;
-  box.querySelectorAll('[data-b13-go]').forEach(b=>b.addEventListener('click',()=>{const t=all.find(x=>x.id===b.dataset.b13Go);if(!t)return;if(t.tab==='cases')document.querySelector('#nav button[data-tab="cases"]')?.click();else{document.querySelector('#nav button[data-tab="residents"]')?.click();setTimeout(()=>{const target=t.id==='generator'?$('btn-up-generator'):$('npc-grid');target?.scrollIntoView({behavior:'smooth',block:'center'});if(t.id==='generator')target?.classList.add('b13-pulse-target');},150);}}));
+  const active=current(),n=doneCount(),complete=!active;
+  const progress=Math.round(n/steps.length*100);
+  box.innerHTML=`<div class="b13-kicker">ОПЕРАЦИЯ «ВОЗВРАЩЕНИЕ» · ПЕРВЫЙ ЧАС</div>
+   <div class="row-between" style="align-items:flex-start"><div><h2 style="margin:3px 0 5px">${complete?'ПЕРВЫЙ ВЫХОД СОСТОЯЛСЯ':active.title}</h2><small class="muted">${complete?'Бункер готов к дальнейшему развитию. Новые задачи появятся по мере открытия систем.':'Главная задача · шаг '+(n+1)+' из '+steps.length}</small></div><span class="badge ${complete?'green':'amber'}">${complete?'ЭТАП ПРОЙДЕН':n+'/'+steps.length}</span></div>
+   <div class="b13-progress"><i style="width:${progress}%"></i></div>
+   <p style="margin:10px 0 12px">${complete?'Ты восстановил базовую инфраструктуру и провёл первую разведку. Теперь можно развивать бункер, открывать новые сектора и готовить следующие экспедиции.':active.desc}</p>
+   ${steps.map((t,i)=>`<div class="b13-goal ${P[t.id]?'done':''}" style="${t===active?'border-color:#d49b48;background:linear-gradient(110deg,#30220f,#171b21)':'opacity:'+(P[t.id]?'.8':'.58')}">
+    <span class="b13-num">${P[t.id]?'✓':i+1}</span><div><b>${t.title}</b><small>${P[t.id]?'Выполнено · награда получена':t===active?t.desc:'Откроется после предыдущего приказа'}</small></div>
+    ${t===active?`<button data-b13-go="${t.id}">${t.button}</button>`:P[t.id]?'<span class="badge green">Готово</span>':'<span class="badge">Закрыто</span>'}
+   </div>`).join('')}
+   <div class="b13-reward">${complete?'Следующая цель: укрепить периметр и расширить возможности комплекса.':'Награда за текущий приказ: '+active.reward}</div>`;
+  box.querySelector('[data-b13-go]')?.addEventListener('click',()=>go(active));
  }
  function unlocks(){
-  const gates={world:2,businesses:3,chat:4};
-  const resident=$('tab-residents');
-  if(resident){
-   [...resident.children].forEach(card=>{
-    if(!card.classList?.contains('card') || card.id==='b13-campaign')return;
-    const label=card.textContent||'';
-    let required=0;
-    if(label.includes('Сельское хозяйство')||label.includes('Улучшение бункера'))required=2;
-    if(label.includes('Животноводство'))required=3;
-    if(required){card.style.display=lvl()>=required?'':'none';card.dataset.b13Unlock=String(required);}
-   });
-  }
+  const gates={world:2,businesses:4,chat:5};
   document.querySelectorAll('#nav button[data-tab]').forEach(btn=>{
-   const tab=btn.dataset.tab,need=gates[tab];
-   if(!need){btn.classList.remove('b13-locked');btn.removeAttribute('aria-label');return;}
-   const locked=lvl()<need;
+   const need=gates[btn.dataset.tab]||0,locked=!!need&&lvl()<need;
    btn.classList.toggle('b13-locked',locked);
-   btn.setAttribute('aria-label',locked?'Откроется на уровне бункера '+need:'Доступно');
-   btn.dataset.requiredLevel=need;
+   if(need)btn.setAttribute('aria-label',locked?'Откроется на уровне бункера '+need:'Доступно');
+   else btn.removeAttribute('aria-label');
+   btn.dataset.requiredLevel=String(need);
+  });
+  const resident=$('tab-residents');
+  if(resident)[...resident.children].forEach(card=>{
+   if(!card.classList?.contains('card')||card.id==='b13-campaign')return;
+   const label=card.textContent||'';let required=0;
+   if(label.includes('Сельское хозяйство')||label.includes('Улучшение бункера'))required=2;
+   if(label.includes('Животноводство'))required=3;
+   if(required)card.style.display=lvl()>=required?'none'===card.style.display?'':'':'none';
   });
  }
- // Keep locked areas hidden until the player has earned the required bunker level.
- document.querySelectorAll('#nav button[data-tab]').forEach(btn=>{
-  btn.addEventListener('click',e=>{
-   const need=Number(btn.dataset.requiredLevel||0);
-   if(need&&lvl()<need){e.stopImmediatePropagation();e.preventDefault();notify('РАЗДЕЛ ОТКРОЕТСЯ НА УРОВНЕ '+need);return;}
-   setTimeout(()=>{if(btn.dataset.tab==='residents')ensurePanel();},0);
-  },true);
- });
  function mark(id){
   if(P[id])return;
-  P[id]=true;savePersonalBunker();
-  const names={generator:'Энергоблок восстановлен',case:'Первая машина найдена',npc:'Специалист доверяет тебе'};
-  notify(names[id]+' · +15 XP');
-  addCampaignXP(15);updatePanel();unlocks();
+  P[id]=true;const rewards={generator:[2000,20],supply:[2500,20],npc:[3000,25],expedition:[4000,35]};
+  const [cash,xp]=rewards[id]||[0,0];
+  state.cash=(Number(state.cash)||0)+cash;addXP(xp);saveLocal();savePersonalBunker();updateHUD?.();
+  const names={generator:'Энергоблок восстановлен',supply:'Запасы подготовлены',npc:'Специалист выполнил поручение',expedition:'Первая точка исследована'};
+  notify(names[id]+' · награда получена');updatePanel();unlocks();
+  if(id==='expedition'&&!P.bonus){P.bonus=true;savePersonalBunker();notify('ПЕРВЫЙ ЭТАП ПРОЙДЕН · СЛЕДУЮЩАЯ ГЛАВА ОТКРЫТА');}
  }
- const gen=$('btn-up-generator');if(gen)gen.addEventListener('click',()=>{if(state.cash>=8000)mark('generator')});
- const claim=$('btn-case-claim');if(claim)claim.addEventListener('click',()=>mark('case'));
- // NPC quest completion is detected by checking the completed-quest count before and after the original handler.
- if(typeof window.npcQuest==='function'){
-  const original=window.npcQuest;
-  window.npcQuest=function(){const before=personalBunker.npc?.done?.length||0;const result=original.apply(this,arguments);const after=personalBunker.npc?.done?.length||0;if(after>before)mark('npc');return result;};
+ // Generator: reward only after the actual module level increases.
+ const originalUpgrade=window.bunkerUpgrade;
+ if(typeof originalUpgrade==='function'&&!originalUpgrade.__b13StoryHook){
+  const wrapped=function(module,cost){const before=Number(personalBunker.modules?.[module]||0);const out=originalUpgrade.apply(this,arguments);if(module==='generator'&&Number(personalBunker.modules?.[module]||0)>before)mark('generator');return out;};
+  wrapped.__b13StoryHook=true;window.bunkerUpgrade=wrapped;
  }
- // Make the existing tutorial a one-time legacy flow only; the new briefing is clearer and action-led.
- function startWelcome(){
-  if(!localStorage.getItem(KEY)){
-   const w=$('b13-welcome');if(w)w.classList.remove('hidden');
-  }
+ // Production: count only a real collection that increases at least one resource.
+ $('btn-collect-production')?.addEventListener('click',()=>{
+  const before=[Number(state.food||0),Number(state.water||0),Number(state.iron||0)];
+  setTimeout(()=>{if([state.food,state.water,state.iron].some((v,i)=>Number(v||0)>before[i]))mark('supply');},80);
+ });
+ // NPC completion is reflected in the saved quest list; detect it after the bunker rerenders.
+ let lastNpc=(personalBunker.npc?.done||[]).length;
+ const originalRender=window.renderPersonalBunker;
+ if(typeof originalRender==='function'&&!originalRender.__b13StoryHook){
+  const wrapped=function(){const out=originalRender.apply(this,arguments);const count=(personalBunker.npc?.done||[]).length;if(count>lastNpc){lastNpc=count;mark('npc');}return out;};
+  wrapped.__b13StoryHook=true;window.renderPersonalBunker=wrapped;
  }
+ // Discovering a map location is the final first-hour milestone.
+ const originalInteract=window.worldInteract;
+ if(typeof originalInteract==='function'&&!originalInteract.__b13StoryHook){
+  const wrapped=function(){const before=(world?.discovered||[]).length;const out=originalInteract.apply(this,arguments);if((world?.discovered||[]).length>before)mark('expedition');return out;};
+  wrapped.__b13StoryHook=true;window.worldInteract=wrapped;
+ }
+ // Stop navigation to locked systems, while leaving their labels visible with the required level.
+ document.querySelectorAll('#nav button[data-tab]').forEach(btn=>btn.addEventListener('click',e=>{
+  const need=Number(btn.dataset.requiredLevel||0);
+  if(need&&lvl()<need){e.stopImmediatePropagation();e.preventDefault();notify('РАЗДЕЛ ОТКРОЕТСЯ НА УРОВНЕ '+need);return;}
+  if(btn.dataset.tab==='residents')setTimeout(ensurePanel,0);
+ },true));
  $('b13-start')?.addEventListener('click',()=>{
-  localStorage.setItem(KEY,'1');$('b13-welcome')?.classList.add('hidden');
+  try{localStorage.setItem(KEY,'1')}catch(_){}
+  $('b13-welcome')?.classList.add('hidden');
   document.querySelector('#nav button[data-tab="residents"]')?.click();
   ensurePanel();$('b13-campaign')?.scrollIntoView({behavior:'smooth',block:'start'});
-  notify('ПЕРВЫЙ ПРИКАЗ: восстанови энергоблок');
+  notify('ПЕРВЫЙ ПРИКАЗ: ВЕРНИ СВЕТ В БУНКЕР');
  });
- // The map opens at level 2, business at 3, and player chat at 4. Cases stay open from the beginning.
  ensurePanel();unlocks();
- const oldRender=window.renderPersonalBunker;
- if(typeof oldRender==='function')window.renderPersonalBunker=function(){const r=oldRender.apply(this,arguments);ensurePanel();updatePanel();unlocks();return r;};
- // The case reward button may be rendered before this enhancement is attached; delegate safely.
- document.addEventListener('click',e=>{if(e.target?.id==='btn-case-claim')setTimeout(()=>{mark('case')},50)},true);
+ window.B13Story={refresh:()=>{ensurePanel();unlocks();},mark};
+ const renderNow=window.renderPersonalBunker;
+ if(typeof renderNow==='function'&&!renderNow.__b13StoryRefresh){
+  const wrapped=function(){const out=renderNow.apply(this,arguments);ensurePanel();unlocks();return out;};
+  wrapped.__b13StoryRefresh=true;window.renderPersonalBunker=wrapped;
+ }
+ function startWelcome(){try{if(!localStorage.getItem(KEY))$('b13-welcome')?.classList.remove('hidden')}catch(_){}}
  setTimeout(startWelcome,650);
 })();
 </script>
