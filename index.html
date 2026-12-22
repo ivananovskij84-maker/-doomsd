@@ -2104,7 +2104,7 @@ function renderHud(){
  $('b13s-progress').style.width=q.p+'%';
  $('b13s-progress-label').textContent=q.p+'%';
  $('b13s-factory-status').textContent=S.factory?'ЗАВОД РАБОТАЕТ':'СТРОИТЕЛЬСТВО НЕ ЗАВЕРШЕНО';
- $('b13s-ai-lock').textContent=S.factory&&S.radar?'СЕТЬ ДОСТУПНА':'ЗАВОД + РАДАР';
+ $('b13s-ai-mapstate').textContent=S.factory&&S.radar?'СЕТЬ ДОСТУПНА':'ЗАВОД + РАДАР';
  $('b13s-ai-nav').disabled=!(S.factory&&S.radar);
  $('b13s-ai-nav').classList.toggle('b13s-locked',!(S.factory&&S.radar));
  $('b13s-ai-nav-label').textContent=S.factory&&S.radar?'Нейросеть':'Нейросеть 🔒';
@@ -2159,7 +2159,7 @@ function craft(kind){
   if(!pay(600,15,2,0))return;S.electronics++;log('Производство: собран электронный модуль.');
  }else if(kind==='drone'){
   if(!S.factory){notify('Сначала построй завод дронов');return;}
-  if(!pay(1200,35,2,1))return;S.drones++;S.research++;log('Завод выпустил разведывательный дрон. Радиус обзора увеличен.');
+  if(!pay(1200,S.automationTech?25:35,S.automationTech?1:2,1))return;S.drones++;S.research++;log('Завод выпустил разведывательный дрон. Радиус обзора увеличен.');
  }else if(kind==='radar'){
   if(!S.factory){notify('Сначала восстанови завод дронов');return;}
   if(S.radar){notify('Станция разведки уже построена');return;}
@@ -2185,7 +2185,7 @@ function research(kind){
 }
 function renderProduction(){
  $('b13s-prod-parts').textContent=fmt(S.components);$('b13s-prod-elect').textContent=fmt(S.electronics);
- $('b13s-drone-count').textContent=fmt(S.drones);$('b13s-factory-status').textContent=S.factory?'ЗАВОД РАБОТАЕТ':'СТРОИТЕЛЬСТВО НЕ ЗАВЕРШЕНО';
+ $('b13s-prod-drones').textContent=fmt(S.drones);$('b13s-factory-status').textContent=S.factory?'ЗАВОД РАБОТАЕТ':'СТРОИТЕЛЬСТВО НЕ ЗАВЕРШЕНО';
  $('b13s-factory-build').disabled=!!S.factory||!isExplored('2-4');
  $('b13s-factory-build').textContent=S.factory?'ЗАВОД ПОСТРОЕН':'ЗАВЕРШИТЬ СТРОИТЕЛЬСТВО';
  $('b13s-drone-build').disabled=!S.factory;
@@ -2232,7 +2232,7 @@ root.insertAdjacentHTML('afterbegin',`
   </div>
   <div class="b13s-selected" id="b13s-selected"></div>
   <div class="b13s-section-head"><strong>ОБЪЕКТЫ СЕКТОРА</strong><span>ВЫБЕРИ КЛЕТКУ НА КАРТЕ</span></div>
-  <div class="b13s-statline"><div class="b13s-stat"><b id="b13s-drone-count">0</b><small>РАЗВЕДДРОНЫ</small></div><div class="b13s-stat"><b id="b13s-radar-status">НЕ ПОДКЛЮЧЁН</b><small>РАДАР</small></div><div class="b13s-stat"><b id="b13s-ai-lock">ЗАБЛОКИРОВАНО</b><small>НЕЙРОСЕТЬ</small></div></div>
+  <div class="b13s-statline"><div class="b13s-stat"><b id="b13s-drone-count">0</b><small>РАЗВЕДДРОНЫ</small></div><div class="b13s-stat"><b id="b13s-radar-status">НЕ ПОДКЛЮЧЁН</b><small>РАДАР</small></div><div class="b13s-stat"><b id="b13s-ai-mapstate">ЗАБЛОКИРОВАНО</b><small>НЕЙРОСЕТЬ</small></div></div>
  </div>
  <div class="b13s-page" data-b13s-page="production">
   <div class="b13s-section-head"><strong>ПРОИЗВОДСТВЕННЫЙ КОМПЛЕКС</strong><span>СЫРЬЁ → ДЕТАЛИ → ДРОНЫ</span></div>
