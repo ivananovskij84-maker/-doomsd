@@ -2373,6 +2373,8 @@ $('b13p-reboot')?.addEventListener('click',pReboot);$('b13p-router-up')?.addEven
 const oldRender=render;render=function(){oldRender();pRender();};
 window.B13CommandProduction={render:pRender,advance:pAdvance,getState:()=>({...P})};
 pRender();
+let pPersistAt=Date.now();
+setInterval(()=>{pRender();if(Date.now()-pPersistAt>=15000){save();pPersistAt=Date.now();}},1000);
 
 })();
 </script>
