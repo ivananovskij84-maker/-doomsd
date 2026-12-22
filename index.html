@@ -2248,6 +2248,24 @@ root.insertAdjacentHTML('afterbegin',`
    <article class="b13s-product"><div class="ico">⌖</div><b>Станция разведки</b><p>Открывает дальние клетки и повышает точность карты.</p><small>3 компонента · 2 модуля · 70 металла · 3 500 кредитов</small><button class="ok" id="b13s-radar-build">ПОСТРОИТЬ РАДАР</button></article>
   </div>
  </div>
+
+<div class="b13p-wrap" id="b13p-simulation">
+ <div class="b13p-banner"><div class="row-between"><b>COMNET • ПРОИЗВОДСТВЕННЫЙ СЕРВЕР</b><span id="b13p-server-status" class="badge green">ONLINE</span></div><div style="font-size:11px;margin-top:6px">Цикл производства: <b id="b13p-timer">03:00:00</b> · Роутер: <b id="b13p-router">LVL 0</b></div><div class="b13p-bar"><i id="b13p-cycle-bar" style="width:0%"></i></div><div class="b13p-statline"><span id="b13p-cycle-label">Сервер работает</span><span id="b13p-cycle-total">3 часа</span></div><div class="b13p-controls"><button class="ok" id="b13p-reboot">РЕБУТ • 1 000 кредитов</button><button class="sec" id="b13p-router-up">РОУТЕР +5 ЧАСОВ</button></div></div>
+ <div class="b13p-grid">
+  <div class="b13p-resource"><small>УГОЛЬ</small><strong id="b13p-coal">0</strong><div class="b13p-statline"><span>Добыча</span><b id="b13p-coal-rate">+0/ч</b></div><div class="b13p-bar"><i id="b13p-coal-bar"></i></div></div>
+  <div class="b13p-resource"><small>СПЛАВ</small><strong id="b13p-alloy">0</strong><div class="b13p-statline"><span>Баланс</span><b id="b13p-alloy-rate">+0/ч</b></div><div class="b13p-bar"><i id="b13p-alloy-bar"></i></div></div>
+  <div class="b13p-resource"><small>ЭЛЕКТРОНИКА</small><strong id="b13p-electronics">0</strong><div class="b13p-statline"><span>Производство</span><b id="b13p-electronics-rate">+0/ч</b></div><div class="b13p-bar"><i id="b13p-electronics-bar"></i></div></div>
+  <div class="b13p-resource"><small>DDT • ИГРОВАЯ ВАЛЮТА</small><strong id="b13p-ddt">0</strong><div class="b13p-statline"><span>Начисление</span><b>За этапы</b></div><div class="b13p-bar"><i id="b13p-ddt-bar"></i></div></div>
+ </div>
+ <div class="b13p-section"><div class="b13s-section-head"><strong>ПРОИЗВОДСТВЕННЫЕ ЛИНИИ</strong><span>РАБОЧИЕ · УРОВЕНЬ · СКЛАД</span></div><div class="b13p-grid">
+  <article class="b13p-facility"><h3>⛏ Угольная шахта</h3><div class="b13p-statline"><span>Уровень <b id="b13p-coal-lvl">1</b></span><span>Рабочие <b id="b13p-coal-workers">3</b></span></div><small id="b13p-coal-desc">Добывает уголь для плавильни.</small><button class="sec" id="b13p-coal-worker">+ РАБОЧИЙ</button><button id="b13p-coal-up">УЛУЧШИТЬ</button></article>
+  <article class="b13p-facility"><h3>♨ Плавильный завод</h3><div class="b13p-statline"><span>Уровень <b id="b13p-alloy-lvl">1</b></span><span>Рабочие <b id="b13p-alloy-workers">4</b></span></div><small id="b13p-alloy-desc">Перерабатывает уголь и металл в сплав.</small><button class="sec" id="b13p-alloy-worker">+ РАБОЧИЙ</button><button id="b13p-alloy-up">УЛУЧШИТЬ</button></article>
+  <article class="b13p-facility"><h3>▣ Электроцех</h3><div class="b13p-statline"><span>Уровень <b id="b13p-elect-lvl">1</b></span><span>Рабочие <b id="b13p-elect-workers">2</b></span></div><small>Производит модули для ComNet.</small><button class="sec" id="b13p-elect-worker">+ РАБОЧИЙ</button><button id="b13p-elect-up">УЛУЧШИТЬ</button></article>
+  <article class="b13p-facility"><h3>▤ Центральный склад</h3><div class="b13p-statline"><span>Уровень <b id="b13p-store-lvl">1</b></span><span>Лимит <b id="b13p-cap">12K</b></span></div><small>Увеличивает вместимость всех ресурсов.</small><button id="b13p-store-up">РАСШИРИТЬ СКЛАД</button></article>
+ </div></div>
+ <div class="b13p-banner"><div class="row-between"><b>АНАЛИТИКА ComNET v0.5</b><span class="badge" id="b13p-supply-status">АНАЛИЗ</span></div><div class="b13p-console" id="b13p-analytics">Инициализация производственной сети…</div><div class="b13p-controls"><button class="sec" id="b13p-analytics-run">ПРОВЕРИТЬ СНАБЖЕНИЕ</button><button class="sec" id="b13p-ddt-claim">ЗАБРАТЬ НАГРАДУ</button></div></div>
+ <div><div class="b13s-section-head"><strong>ГЕОГРАФИЯ • ОТКРЫТИЕ РЕГИОНОВ</strong><span>ПО УРОВНЮ КОМАНДИРА</span></div><div id="b13p-regions"></div></div>
+</div>
  <div class="b13s-page" data-b13s-page="ai">
   <div class="b13s-section-head"><strong>НЕЙРОСЕТЬ СЕКТОРА</strong><span>КОМАНДНАЯ СИСТЕМА</span></div>
   <div class="card" id="b13s-ai-locked" style="background:#151c22;border:1px solid #424e58;padding:18px;text-align:center"><div style="font-size:34px">▥</div><b style="font-size:12px">СИСТЕМА ЗАБЛОКИРОВАНА</b><p style="font-size:10px;color:#a8b4bc;margin:7px 0">Для подключения восстанови завод дронов и построй станцию разведки.</p><b id="b13s-ai-lock">ЗАВОД + РАДАР</b></div>
@@ -2300,8 +2318,68 @@ render();
 if(!S.factory&&S.components>=4&&S.electronics>=2&&S.mapExplored.includes('2-4'))S.activePage='production';
 save();
 window.B13Command={render,scan,buildFactory,research,getState:()=>({...S})};
+
+/* B13 production simulation expansion */
+S.production=S.production||{};
+const P=S.production;
+const pdef={coal:900,alloy:500,electronics:0,ddt:0,coalWorkers:3,alloyWorkers:4,electWorkers:2,coalLevel:1,alloyLevel:1,electLevel:1,storeLevel:1,router:0,cycleStart:Date.now(),cycleHours:3,paused:false,lastTick:Date.now(),claimed:0,regions:[]};
+Object.keys(pdef).forEach(k=>{if(P[k]===undefined)P[k]=pdef[k];});
+const pcap=()=>12000+(P.storeLevel-1)*6000;
+const pnum=n=>Math.max(0,Math.floor(Number(n)||0));
+function padTime(sec){sec=Math.max(0,Math.floor(sec));return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(x=>String(x).padStart(2,'0')).join(':');}
+function pRates(){return {coal:Math.max(0,P.coalWorkers*180*P.coalLevel),alloy:Math.max(0,P.alloyWorkers*120*P.alloyLevel),elect:Math.max(0,P.electWorkers*24*P.electLevel)};}
+function pAdvance(){
+ const now=Date.now(),dt=Math.max(0,Math.min(86400000,(now-(P.lastTick||now))/1000));P.lastTick=now;
+ if(!P.paused){const h=dt/3600,r=pRates();P.coal=Math.min(pcap(),P.coal+r.coal*h-r.alloy*h*.8);P.alloy=Math.min(pcap(),P.alloy+r.alloy*h);P.electronics=Math.min(pcap(),P.electronics+r.elect*h);}
+ const cycleSec=P.cycleHours*3600,elapsed=(now-P.cycleStart)/1000;
+ if(elapsed>=cycleSec){P.cycleStart=now;P.paused=true;P.serverError=503;}
+}
+function pCost(kind){const costs={coal:500+P.coalLevel*350,alloy:700+P.alloyLevel*500,elect:1200+P.electLevel*700,store:1000+P.storeLevel*900,worker:250};return costs[kind]||500;}
+function pSpend(cost){if(pnum(state.cash)<cost){notify('Не хватает кредитов: нужно '+fmt(cost));return false;}state.cash-=cost;saveLocal();updateHUD();return true;}
+function pRender(){
+ pAdvance();const r=pRates(),left=Math.max(0,P.cycleHours*3600-(Date.now()-P.cycleStart)/1000);
+ const put=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
+ put('b13p-coal',fmt(P.coal));put('b13p-alloy',fmt(P.alloy));put('b13p-electronics',fmt(P.electronics));put('b13p-ddt',fmt(P.ddt));
+ put('b13p-coal-rate','+'+fmt(r.coal-r.alloy*.8)+'/ч');put('b13p-alloy-rate','+'+fmt(r.alloy)+'/ч');put('b13p-electronics-rate','+'+fmt(r.elect)+'/ч');
+ put('b13p-coal-lvl',P.coalLevel);put('b13p-alloy-lvl',P.alloyLevel);put('b13p-elect-lvl',P.electLevel);put('b13p-store-lvl',P.storeLevel);
+ put('b13p-coal-workers',P.coalWorkers);put('b13p-alloy-workers',P.alloyWorkers);put('b13p-elect-workers',P.electWorkers);put('b13p-cap',fmt(pcap()));
+ put('b13p-router','LVL '+P.router);put('b13p-timer',P.paused?'00:00:00':padTime(left));put('b13p-cycle-total',P.cycleHours+' часа');
+ put('b13p-server-status',P.paused?'503 • НУЖЕН РЕБУТ':'ONLINE');put('b13p-cycle-label',P.paused?'Цикл завершён. Перезапусти сервер.':'Производство работает даже вне игры');
+ const bar=$('b13p-cycle-bar');if(bar)bar.style.width=Math.min(100,(left/(P.cycleHours*3600))*100)+'%';
+ [['coal',P.coal],['alloy',P.alloy],['electronics',P.electronics]].forEach(([k,v])=>{const e=$('b13p-'+k+'-bar');if(e)e.style.width=Math.min(100,v/pcap()*100)+'%';});
+ const lines=[];if(P.coal<500)lines.push('[!] Низкий запас угля: плавильня скоро остановится.');else lines.push('[X] Угольное снабжение стабильно.');
+ if(P.alloy<700)lines.push('[!] Недостаточно сплава для промышленного строительства.');else lines.push('[X] Запас сплава соответствует минимуму.');
+ if(P.electronics<2)lines.push('[!] Электронный резерв ниже порога ComNet.');else lines.push('[X] Электронные модули доступны.');
+ lines.push('Шахта: '+P.coalWorkers+' рабочих · Плавильня: '+P.alloyWorkers+' · Электроцех: '+P.electWorkers);
+ put('b13p-analytics',lines.join('\n'));put('b13p-supply-status',P.coal>=500&&P.alloy>=700&&P.electronics>=2?'СНАБЖЕНИЕ ОК':'ЕСТЬ ДЕФИЦИТ');
+ const regions=[['Шпицберген',1],['Исландия',5],['Гренландия',10],['Северная Америка',20],['Евразия',30],['Африка',40],['Южная Америка',50],['Хранилище достижений',5]];
+ const el=$('b13p-regions');if(el)el.innerHTML=regions.map(([name,lvl],i)=>'<div class="b13p-region"><span>'+name+'</span><span>LVL '+lvl+'</span>'+(S.chapter+1>=lvl?'<span class="badge green">ОТКРЫТО</span>':'<span class="badge">🔒 '+(lvl-(S.chapter+1))+' ур.</span>')+'</div>').join('');
+ $('b13p-router-up').textContent='РОУТЕР +5 ЧАСОВ • '+fmt(2500+P.router*1500);
+ $('b13p-router-up').disabled=!!P.paused;
+ $('b13p-reboot').disabled=!P.paused;
+}
+function pAction(kind){
+ if(kind.endsWith('worker')){const key=kind.replace('worker','Workers');if(P[key]>=12){notify('Достигнут лимит работников');return;}if(!pSpend(pCost('worker')))return;P[key]++;log('Рабочий назначен: '+kind); }
+ else if(kind==='coal'||kind==='alloy'||kind==='elect'||kind==='store'){const key=kind+'Level';if(P[key]>=20){notify('Достигнут максимальный уровень');return;}if(!pSpend(pCost(kind)))return;P[key]++;log('Улучшено производство: '+kind+' • LVL '+P[key]);}
+ save();render();pRender();notify('Изменения сохранены');
+}
+function pReboot(){if(!P.paused)return;if(!pSpend(1000))return;P.paused=false;P.serverError=0;P.cycleStart=Date.now();log('Сервер производства перезапущен через роутер.');save();pRender();notify('СЕРВЕР ONLINE');}
+function pRouter(){if(P.paused){notify('Сначала выполни ребут сервера');return;}if(!pSpend(2500+P.router*1500))return;P.router++;P.cycleHours+=5;log('Роутер улучшен: цикл производства +5 часов.');save();pRender();notify('ВРЕМЯ ЦИКЛА УВЕЛИЧЕНО');}
+function pAnalytics(){const ready=P.coal>=500&&P.alloy>=700&&P.electronics>=2;if(ready){notify('Снабжение соответствует требованиям ComNet');}else{notify('Директивы не выполнены: проверь запасы и рабочих');}pRender();}
+function pClaim(){if(P.claimed>=S.chapter+1){notify('Новых наград пока нет');return;}P.ddt+=100*(S.chapter+1);P.claimed++;state.cash+=500;saveLocal();updateHUD();save();pRender();notify('Начислено DDT и 500 кредитов');}
+['coal','alloy','elect','store'].forEach(k=>$( 'b13p-'+k+'-up')?.addEventListener('click',()=>pAction(k)));
+['coal','alloy','elect'].forEach(k=>$('b13p-'+k+'-worker')?.addEventListener('click',()=>pAction(k+'worker')));
+$('b13p-reboot')?.addEventListener('click',pReboot);$('b13p-router-up')?.addEventListener('click',pRouter);$('b13p-analytics-run')?.addEventListener('click',pAnalytics);$('b13p-ddt-claim')?.addEventListener('click',pClaim);
+const oldRender=render;render=function(){oldRender();pRender();};
+window.B13CommandProduction={render:pRender,advance:pAdvance,getState:()=>({...P})};
+pRender();
+
 })();
 </script>
 
+
+<style id="b13-production-sim-style">
+.b13p-wrap{display:grid;gap:10px;margin:10px 0}.b13p-banner{background:linear-gradient(110deg,#15251f,#101820);border:1px solid #456b55;padding:12px;border-radius:10px}.b13p-banner b{color:#8fe0a2}.b13p-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.b13p-resource,.b13p-facility{background:#101820;border:1px solid #34434c;padding:10px;border-radius:10px;min-width:0}.b13p-resource strong{font-size:20px;display:block;color:#e8f0f3}.b13p-resource small,.b13p-facility small{color:#91a1a9;font-size:10px}.b13p-bar{height:6px;background:#25323a;border-radius:8px;overflow:hidden;margin:7px 0}.b13p-bar i{display:block;height:100%;background:#76c68a}.b13p-facility h3{color:#e6edf0;font-size:12px;margin:0 0 5px}.b13p-facility button,.b13p-controls button{font-size:11px;padding:9px 5px;margin-top:7px}.b13p-controls{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.b13p-statline{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:#aab8bf}.b13p-region{display:flex;align-items:center;justify-content:space-between;background:#111a21;border:1px solid #34434c;padding:10px;border-radius:8px;font-size:11px;margin-top:6px}.b13p-region button{width:auto;padding:7px 10px;font-size:10px}.b13p-console{background:#080e12;color:#74e58b;font:11px/1.5 monospace;padding:10px;border:1px solid #30423a;border-radius:8px;white-space:pre-wrap}.b13p-disabled{opacity:.45}
+</style>
 </body>
 </html>
