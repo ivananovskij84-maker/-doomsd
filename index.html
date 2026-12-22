@@ -2352,8 +2352,9 @@ function pRender(){
  if(P.electronics<2)lines.push('[!] Электронный резерв ниже порога ComNet.');else lines.push('[X] Электронные модули доступны.');
  lines.push('Шахта: '+P.coalWorkers+' рабочих · Плавильня: '+P.alloyWorkers+' · Электроцех: '+P.electWorkers);
  put('b13p-analytics',lines.join('\n'));put('b13p-supply-status',P.coal>=500&&P.alloy>=700&&P.electronics>=2?'СНАБЖЕНИЕ ОК':'ЕСТЬ ДЕФИЦИТ');
- const regions=[['Шпицберген',1],['Исландия',5],['Гренландия',10],['Северная Америка',20],['Евразия',30],['Африка',40],['Южная Америка',50],['Хранилище достижений',5]];
- const el=$('b13p-regions');if(el)el.innerHTML=regions.map(([name,lvl],i)=>'<div class="b13p-region"><span>'+name+'</span><span>LVL '+lvl+'</span>'+(S.chapter+1>=lvl?'<span class="badge green">ОТКРЫТО</span>':'<span class="badge">🔒 '+(lvl-(S.chapter+1))+' ур.</span>')+'</div>').join('');
+ const commanderLevel=Math.max(1,(S.chapter||0)+1+Math.floor((S.mapExplored.length||0)/2)+Math.floor((P.coalLevel+P.alloyLevel+P.electLevel-3)/3)+Math.floor((S.research||0)/2));
+ const regions=[['Шпицберген',1],['Исландия',5],['Гренландия',10],['Северная Америка',15],['Евразия',20],['Африка',25],['Южная Америка',30],['Хранилище достижений',5]];
+ const el=$('b13p-regions');if(el)el.innerHTML='<div class="b13p-region"><b>УРОВЕНЬ КОМАНДИРА</b><strong>LVL '+commanderLevel+'</strong></div>'+regions.map(([name,lvl])=>'<div class="b13p-region"><span>'+name+'</span><span>LVL '+lvl+'</span>'+(commanderLevel>=lvl?'<span class="badge green">ОТКРЫТО</span>':'<span class="badge">🔒 '+(lvl-commanderLevel)+' ур.</span>')+'</div>').join('');
  $('b13p-router-up').textContent='РОУТЕР +5 ЧАСОВ • '+fmt(2500+P.router*1500);
  $('b13p-router-up').disabled=!!P.paused;
  $('b13p-reboot').disabled=!P.paused;
