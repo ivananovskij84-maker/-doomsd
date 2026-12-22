@@ -2200,7 +2200,10 @@ function renderAI(){
  $('b13s-tech-map').disabled=!unlocked||!!S.mapTech;
  $('b13s-tech-power').disabled=!unlocked||!!S.powerTech;
  $('b13s-tech-auto').disabled=!unlocked||!!S.automationTech;
+ $('b13s-ai-activate').disabled=!unlocked||!!S.aiCore||!isExplored('6-5')||S.research<2;
+ $('b13s-ai-activate').textContent=S.aiCore?'СЕТЬ АКТИВНА':!isExplored('6-5')?'НЕТ ДАННЫХ ЭХО':S.research<2?'НУЖНО 2 ИССЛЕДОВАНИЯ':'АКТИВИРОВАТЬ СЕТЬ';
 }
+function activateAI(){if(!S.factory||!S.radar){notify('Сначала построй завод дронов и станцию разведки');return;}if(!isExplored('6-5')){notify('Нужно исследовать комплекс «Эхо» на карте');return;}if(S.research<2){notify('Для подключения нужны 2 очка исследований');return;}S.research-=2;S.aiCore=1;S.chapter=Math.max(S.chapter,2);log('Центральное ядро ComNet подключено. Нейросеть сектора активна.');save();render();notify('СЕТЬ СЕКТОРА АКТИВИРОВАНА');}
 function renderLog(){$('b13s-log').innerHTML=S.logs.map(x=>'<div>'+String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</div>').join('')||'<div class="b13s-empty">Журнал пока пуст. Первый приказ ждёт командира.</div>';}
 function render(){
  renderHud();renderProduction();renderAI();renderLog();
@@ -2252,6 +2255,7 @@ root.insertAdjacentHTML('afterbegin',`
    <div class="b13s-tech"><div class="ico">⌖</div><div style="flex:1"><b>Картография</b><p>Расширяет область обзора карты.</p><small>2 исследования</small></div><button class="ok" id="b13s-tech-map">ИЗУЧИТЬ</button></div>
    <div class="b13s-tech"><div class="ico">ϟ</div><div style="flex:1"><b>Энергоэффективность</b><p>Усиливает генератор личного бункера.</p><small>2 исследования</small></div><button class="ok" id="b13s-tech-power">ИЗУЧИТЬ</button></div>
    <div class="b13s-tech"><div class="ico">⚙</div><div style="flex:1"><b>Автоматизация</b><p>Снижает стоимость сборки разведывательного дрона.</p><small>3 исследования</small></div><button class="ok" id="b13s-tech-auto">ИЗУЧИТЬ</button></div>
+   <div class="b13s-tech"><div class="ico">◉</div><div style="flex:1"><b>Центральное ядро ComNet</b><p>Подключает нейросеть сектора и завершает восстановление командной сети.</p><small>Архив комплекса «Эхо» + 2 исследования</small></div><button class="b13s-btn" id="b13s-ai-activate">АКТИВИРОВАТЬ СЕТЬ</button></div>
   </div>
  </div>
  <div class="b13s-page" data-b13s-page="community">
@@ -2284,6 +2288,7 @@ $('b13s-radar-build').onclick=()=>craft('radar');
 $('b13s-tech-map').onclick=()=>research('map');
 $('b13s-tech-power').onclick=()=>research('power');
 $('b13s-tech-auto').onclick=()=>research('automation');
+$('b13s-ai-activate').onclick=activateAI;
 if(!S.logs.length)log('Командная карта загружена. Первый приказ: разведай склад связи на координатах 3-5.');
 const observer=new MutationObserver(()=>{
  const active=!root.classList.contains('hidden');
