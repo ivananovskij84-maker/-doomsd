@@ -1515,7 +1515,7 @@ const _worldInteractBase=worldInteract;worldInteract=function(){const before=wor
   {id:'supply',title:'Подготовь первые запасы',desc:'Забери накопившиеся продукты производства. Они понадобятся жителям и первой экспедиции.',tab:'residents',target:'btn-collect-production',button:'К снабжению',reward:'+$2 500 · +20 XP'},
   {id:'npc',title:'Получи помощь специалиста',desc:'Открой специалиста в бункере, поговори с ним и выполни его поручение. Команда поможет развивать комплекс.',tab:'residents',target:'npc-grid',button:'К специалистам',reward:'+$3 000 · +25 XP'},
   {id:'levelup',title:'Подготовь бункер к выходу',desc:'Набери опыт и подними личный бункер до 2-го уровня. Это откроет доступ к поверхности и новым системам.',tab:'residents',target:'bunker-xp-bar',button:'Развивать бункер',reward:'+$3 500 · +30 XP'},
-  {id:'expedition',title:'Открой первую точку на поверхности',desc:'Бункер готов к разведке. Перейди на карту, подойди к ближайшему объекту и исследуй его.',tab:'world',target:'world-interact',button:'На карту',reward:'+$4 000 · +35 XP'}
+  {id:'expedition',title:'Открой первую точку на поверхности',desc:'Бункер готов к разведке. Перейди на карту, подойди к ближайшему объекту и исследуй его.',tab:'world',target:'b13s-grid',button:'На карту',reward:'+$4 000 · +35 XP'}
  ];
  function doneCount(){return steps.filter(x=>P[x.id]).length}
  function current(){return steps.find(x=>!P[x.id])}
@@ -2149,7 +2149,7 @@ function scan(id){
  state.food-=5;state.iron-=10;S.mapExplored.push(id);
  const site=siteAt(id);if(site)gainLoot(site.loot);else{saveLocal();updateHUD();}
  if(oldWorld&&Array.isArray(oldWorld.discovered)&&site&&!oldWorld.discovered.includes(site.id))oldWorld.discovered.push(site.id);
- S.selected=id;saveWorldCompat();save();log('Разведаны координаты '+id+(site?' • '+site.name:''));render();notify(site?'Объект обнаружен: '+site.name:'Клетка добавлена на карту');
+ S.selected=id;saveWorldCompat();save();window.B13Story?.mark?.('expedition');log('Разведаны координаты '+id+(site?' • '+site.name:''));render();notify(site?'Объект обнаружен: '+site.name:'Клетка добавлена на карту');
 }
 function saveWorldCompat(){try{if(typeof saveWorld==='function')saveWorld();}catch(e){}}
 function craft(kind){
