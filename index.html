@@ -78,8 +78,38 @@ svg{width:1em;height:1em;flex:none;fill:currentColor}small{font-size:12px;color:
 const $=s=>document.querySelector(s),R=Math.floor,ic=(n,c='')=>`<svg class="${c}"><use href="#i-${n}"/></svg>`;
 const fk=n=>n>=1e3?(n/1e3).toFixed(1).replace('.0','')+'K':''+R(n),fb=n=>n>=1024?(n/1024).toFixed(1).replace('.0','')+'MB':R(n)+'KB',hms=s=>[s/3600,s/60%60,s%60].map(x=>String(R(x)).padStart(2,'0')).join(':');
 function def(){return{kb:85,ddt:0,left:10800,hrs:3,t:Date.now(),built:0,srvUp:0,cd:Date.now()+3*864e5+4*36e5+35*6e4,set:{snd:1,mus:1,fx:1,scan:1,xy:1,hap:1,pad:1,q:90,lang:'ru'},r:{u:{a:1000,sl:1,fl:1,w:1,p:0,per:5/48,cap0:118800,n:'Уран',ic:'u'},a:{a:2600,sl:2,fl:1,w:4,p:0,per:5/6,cap0:6000,n:'Сплав',ic:'a',need:'c'},c:{a:1100,sl:1,fl:2,w:3,p:0,per:1,cap0:1200,n:'Уголь',ic:'c'}}}}
-let S=def();try{const j=JSON.parse(localStorage.getItem('dd'));if(j&&j.r)S=j}catch(e){}
-const save=()=>{try{localStorage.setItem('dd',JSON.stringify(S))}catch(e){}};
+let S=def();
+try{const j=JSON.parse(localStorage.getItem('dd'));if(j&&typeof j==='object'&&j.r)S={...def(),...j,r:{...def().r,...j.r},set:{...def().set,...j.set}}}catch(e){}
+S.kb=Number.isFinite(Number(S.kb))?Math.max(0,Number(S.kb)):85;
+S.ddt=Number.isFinite(Number(S.ddt))?Math.max(0,Math.floor(Number(S.ddt))):0;
+S.purchases=Array.isArray(S.purchases)?S.purchases.filter(x=>x&&typeof x.id==='string'&&Number.isFinite(x.amount)).slice(-100):[];
+let purchaseBusy=false;
+const save=()=>{try{localStorage.setItem('dd',JSON.stringify(S))}catch(e){toast('Не удалось сохранить прогресс на устройстве')}};
+const DDT_PACKS=[{stars:50,amount:200,old:0},{stars:150,amount:800,old:200},{stars:500,amount:3000,old:750},{stars:1500,amount:9000,old:2250},{stars:5000,amount:30000,old:7500}];
+function buyDdtTest(i){
+ const p=DDT_PACKS[i];if(!p||purchaseBusy)return;
+ modal(`<h2 class="mh">ТЕСТОВАЯ ПОКУПКА <button onclick="closeM()">${ic('x')}</button></h2>
+ <div class="box"><b style="color:#fff">${p.amount.toLocaleString('ru-RU')} DDT</b><br>Цена в настоящем магазине: ${p.stars.toLocaleString('ru-RU')} ⭐</div>
+ <p class="c">Тестовый режим: реальные Stars не списываются. Нажми ниже, чтобы проверить начисление игровой валюты.</p>
+ <button class="btn y" onclick="confirmDdtTest(${i})">Проверить начисление DDT</button>
+ <button class="btn yo" style="margin-top:7px" onclick="closeM()">Отмена</button>`);
+}
+function confirmDdtTest(i){
+ const p=DDT_PACKS[i];if(!p||purchaseBusy)return;
+ purchaseBusy=true;
+ try{
+  const id='local-test-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+  if(S.purchases.some(x=>x.id===id))return;
+  const amount=Math.floor(p.amount);
+  if(!Number.isSafeInteger(amount)||amount<=0)throw new Error('invalid amount');
+  S.ddt=Math.max(0,Math.floor(Number(S.ddt)||0))+amount;
+  S.purchases.push({id,amount,stars:p.stars,mode:'local-test',createdAt:Date.now()});
+  S.purchases=S.purchases.slice(-100);
+  save();closeM();render();
+  toast('Тестовое начисление: +'+amount.toLocaleString('ru-RU')+' DDT · без списания Stars');
+ }catch(e){toast('Не удалось обработать тестовую покупку')}
+ finally{purchaseBusy=false}
+}
 const cap=r=>r.cap0*2**(r.sl-1),cyc=r=>Math.max(5,30-5*r.fl),rate=r=>r.per*r.w*3600/cyc(r),cost={s:r=>1024*4**(r.sl-1),f:r=>1024*4**r.fl,w:r=>Math.max(8,32*2**(r.w-3))};
 const exp=r=>r.ic=='c'&&!S.r.a.p&&S.left>0?rate(S.r.a):0;
 const stt=r=>S.left<=0?'СЕРВЕР: 503':r.p?'ПАУЗА':r.a>=cap(r)-.5?'СКЛАД ПОЛОН':r.need&&S.r[r.need].a<1?'НЕТ СЫРЬЯ':'ИДЕАЛЬНО';
@@ -115,6 +145,22 @@ ai(){return`<div class="box"><b>Нейросеть ComNET v0.5 alpha</b><br>Сл
 comm(){return`<div class="tri">${['Чат','Новости','Прем чат'].map((x,i)=>`<button class="${i>1?'red':''}" onclick="toast('Откроется в Telegram — в копии отключено')">${ic('chat')}<br>${x}</button>`).join('')}</div><p class="lbl">Реферальная система</p><div class="row">${ic('u')}<div class="t"><div class="n"><span>Уран</span><span>${fk(S.r.u.a)}</span></div><small><span class="up">+${fk(rate(S.r.u))}/ч</span><span class="dn">-0/ч</span><span>макс./${fk(cap(S.r.u))}</span></small></div></div><p class="ref"><span>Кожаные мешки: 5</span><span>Рабочие на уране: ${S.r.u.w}</span></p>${[1,2,3,4,5].map(i=>`<div class="usr">${ic('user')}<div>Выживший_0${i}<br><small>LVL: 1</small></div></div>`).join('')}<div class="two"><button class="btn y" onclick="toast('Приглашение отправлено (демо)')">Пригласить</button><button class="btn yo" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);toast('Ссылка скопирована')">Ссылка</button></div>`},
 ddt(){const P=[[50,200,0],[150,800,200],[500,3000,750],[1500,9000,2250],[5000,30000,7500]],N=()=>toast('Покупки отключены в копии');window.N=N;return`<div class="dh"><span class="lg">DDT</span></div><p class="c" style="font-size:15px;color:#ddd">DDT осталось до следующего ценового рубежа</p><div class="cnt">11444831 DDT</div><div class="bar"><i style="width:85.69%"></i></div><p class="sp"><span>Alpha Pool</span><span>Продано: 85.69%</span></p><div class="cdw" id="cd"></div><p class="sp"><small>ALPHA</small><small>BETA</small></p>${[['DDT','ALPHA POOL','#7a0f14'],['HDD','OF FORTUNE','#233a7a']].map(x=>`<div class="bn" style="background:linear-gradient(100deg,${x[2]},#111 65%)" onclick="N()"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}<div class="bn sup"><b>SUPPORTER</b><span style="color:#fff;font-size:15px">UNLIMITED</span></div><div class="bn pr"><b>PREMIUM</b><span>x339</span></div>${P.map(p=>`<div class="pk" onclick="N()"><span>${p[2]?`<s>${p[2]}</s> `:''}${p[0]} ★</span><b>${p[1]} DDT</b></div>`).join('')}`},
 set(){const T=[['snd','Звуки'],['mus','Музыка'],['fx','Визуальные эффекты'],['scan','Линии сканирования'],['xy','Координаты секторов'],['hap','Тактильные эффекты'],['pad','Дополнительные отступы']];return T.map(t=>`<div class="srow"><span>${t[1]}</span><button class="tog ${S.set[t[0]]?'':'off'}" onclick="S.set.${t[0]}^=1;render()">${S.set[t[0]]?'ON':'OFF'}</button></div>`).join('')+`<div class="srow" style="display:block">Качество графики<input type="range" min="0" max="100" value="${S.set.q}" oninput="S.set.q=+this.value" style="width:100%;accent-color:#e5232b"></div><div class="srow">Выбор Языка</div>`+[['en','Английский','English'],['es','Испанский','Espanol'],['ru','Русский','Русский'],['vi','Вьетнамский','Tiếng Việt'],['hi','Индийский','हिन्दी'],['ar','Арабский','عربي']].map(l=>`<div class="lg2 ${S.set.lang==l[0]?'sel':''}" onclick="S.set.lang='${l[0]}';render()"><span>${l[1]}<br><small>${l[2]}</small></span><i></i></div>`).join('')+`<div class="srow">Ярлык<button class="tog" onclick="toast('Ярлык недоступен в браузере')">Добавить</button></div>`}};
+VW.ddt=function(){
+ return `<div class="dh"><span class="lg">DDT</span></div>
+ <p class="c" style="font-size:15px;color:#ddd">Твой баланс DDT</p>
+ <div class="cnt" id="ddt-balance">${Math.floor(S.ddt).toLocaleString('ru-RU')} DDT</div>
+ <div class="box"><b style="color:#fff">Тестовый магазин</b><br>Проверка игровых начислений работает локально. Реальная оплата Telegram Stars временно отключена до подключения сервера подтверждения.</div>
+ <p class="sp"><span>Alpha Pool</span><span>Продано: —</span></p>
+ <div class="cdw" id="cd"></div><p class="sp"><small>ALPHA</small><small>BETA</small></p>
+ <div class="bn" style="background:linear-gradient(100deg,#7a0f14,#111 65%)"><b>DDT</b><span>ALPHA POOL</span></div>
+ <div class="bn" style="background:linear-gradient(100deg,#233a7a,#111 65%)"><b>HDD</b><span>OF FORTUNE</span></div>
+ <div class="bn sup"><b>SUPPORTER</b><span style="color:#fff;font-size:15px">UNLIMITED</span></div>
+ <div class="bn pr"><b>PREMIUM</b><span>x339</span></div>
+ ${DDT_PACKS.map((p,i)=>`<div class="pk"><span>${p.old?`<s>${p.old.toLocaleString('ru-RU')}</s> `:''}${p.stars.toLocaleString('ru-RU')} ⭐</span><b>${p.amount.toLocaleString('ru-RU')} DDT</b><button class="mini" onclick="buyDdtTest(${i})">ТЕСТ</button></div>`).join('')}
+ <p class="c">Тестовые начисления сохраняются на этом устройстве. Они не являются подтверждением оплаты и не переносятся между устройствами.</p>
+ ${S.purchases.length?`<p class="lbl">ПОСЛЕДНИЕ ТЕСТОВЫЕ НАЧИСЛЕНИЯ</p>${S.purchases.slice(-5).reverse().map(x=>`<div class="ref"><span>+${Number(x.amount).toLocaleString('ru-RU')} DDT</span><small>ТЕСТ · ${new Date(x.createdAt).toLocaleString('ru-RU')}</small></div>`).join('')}`:''}
+ `;
+};
 function updCd(){const e=$('#cd');if(!e)return;const s=Math.max(0,R((S.cd-Date.now())/1000));e.innerHTML=[['DAYS',R(s/86400)],['HRS',R(s/3600%24)],['MIN',R(s/60%60)],['SEC',s%60]].map(x=>`<div><b>${String(x[1]).padStart(2,'0')}</b><small>${x[0]}</small></div>`).join('')}
 function render(){document.body.classList.toggle('scan',!!S.set.scan);$('#bk').innerHTML=SUB.includes(V)?ic('back')+' Назад':ic('x')+' Закрыть';$('.st').style.display=V=='ddt'?'none':'flex';$('#kb').textContent=fb(S.kb);$('#dd').textContent=S.ddt;const tab=V=='res'||V=='srv'?'prod':SUB.includes(V)?'':V;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('a',b.dataset.v==tab));$('#ai').classList.toggle('lk',!S.built);$('#ai i').style.display=S.built?'none':'';$('#sc').style.padding=S.set.pad?'10px 14px':'10px 4px';$('#sc').innerHTML=VW[V]();if(V=='ddt')updCd()}
 addEventListener('pointerdown',()=>down=1);addEventListener('pointerup',()=>setTimeout(()=>down=0,60));
