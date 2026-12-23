@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>ЗОЛА: Убежище 13</title>
+<title>DoomsDay: Tyranny — DDT</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
 <style>
@@ -172,7 +172,7 @@ function generateRefLink(){
     const sep = originPath.includes('?') ? '&' : '?';
     return `${originPath}${sep}ref=${encodeURIComponent(refCode)}&startapp=${tgStartParam}`;
   }
-  return `https://t.me/share/url?url=${encodeURIComponent('https://example.com')}&text=${encodeURIComponent('Код призыва в Убежище 13: ' + refCode)}`;
+  return `https://t.me/share/url?url=${encodeURIComponent('https://example.com')}&text=${encodeURIComponent('Код призыва в DoomsDay: Tyranny: ' + refCode)}`;
 }
 const refLink = () => generateRefLink();
 
@@ -757,7 +757,7 @@ function viewHome(){
       <div class="fa"><button class="btn get" data-a="get" data-i="${i}" ${a<1?'disabled':''}>Забрать ${a}</button>
       <button class="btn upg" data-a="upg" data-i="${i}">🔩 ${c}</button></div></div>`;
   }).join('');
-  return `${evtCard()}<div class="sky">${embers()}<div><h1>Убежище 13</h1><p>${sec.name} · ×${sec.bonus.toFixed(2)}</p></div><span class="hatch">${boost()>1?'⚡ ускорение ×2':'люк закрыт'}</span></div><div class="shaft">${floors}</div>
+  return `${evtCard()}<div class="sky">${embers()}<div><h1>DoomsDay: Tyranny</h1><p>${sec.name} · ×${sec.bonus.toFixed(2)}</p></div><span class="hatch">${boost()>1?'⚡ ускорение ×2':'люк закрыт'}</span></div><div class="shaft">${floors}</div>
   ${afkCardHtml()}
   <div class="card"><h2>Переработка</h2><p>Излишки энергии можно пустить на переплавку: 50 энергии → 80 металла.</p><div class="row"><span class="tag a">⚡ 50 → 🔩 80</span><button class="btn upg" data-a="conv">Переплавить</button></div></div>`;
 }
@@ -1012,7 +1012,7 @@ function viewNy(){
     ? `<div class="log">${G.nyLog.map(l => '<div>• ' + l + '</div>').join('')}</div>`
     : '';
 
-  return `<div class="head"><h1>Новый год в Убежище 13</h1><p>Праздничный бонус добычи: <b style="color:var(--mint)">+${Math.round((nyBonus()-1)*100)}%</b> · Открыто ящиков: <b>${G.nyBoxesOpened||0}</b></p></div>
+  return `<div class="head"><h1>Новый год в DoomsDay: Tyranny</h1><p>Праздничный бонус добычи: <b style="color:var(--mint)">+${Math.round((nyBonus()-1)*100)}%</b> · Открыто ящиков: <b>${G.nyBoxesOpened||0}</b></p></div>
   <div class="card">
     <h2>Новогодняя ёлка · ур. ${treeLvl}/${NY_TREE_MAX}</h2>
     <p>Каждое улучшение ёлки даёт +6% к добыче всех этажей бункера.</p>
@@ -1160,7 +1160,7 @@ async function syncRefs(){
 }
 
 function invite(){
-  const u = 'https://t.me/share/url?url='+encodeURIComponent(refLink())+'&text='+encodeURIComponent('Заходи в «Убежище 13»: строй бункер и выживай!');
+  const u = 'https://t.me/share/url?url='+encodeURIComponent(refLink())+'&text='+encodeURIComponent('Заходи в «DoomsDay: Tyranny»: строй бункер и выживай!');
   tg && tg.openTelegramLink ? tg.openTelegramLink(u) : window.open(u,'_blank');
 }
 function copyLink(){
